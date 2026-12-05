@@ -1,0 +1,6 @@
+qc/shots/
+qc/qc_reference.json
+qc/qc_engine_result.json
+qc/selftest_result.json
+.DS_Store
+Thumbs.db

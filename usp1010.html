@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USP 〈1010〉 — Analytical Data Interpretation & Treatment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121212;--fg:#f2f2ee;--mute:#6e6e6a;--dim:#2a2a2a;--panel:#191919;
+  --accent:#2f6bff;--alert:#ff3b30;--success:#10b981;--warn:#f59e0b;
+  --ease:cubic-bezier(.76,0,.24,1);--out:cubic-bezier(.16,1,.3,1);--back:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);overflow:hidden;font-family:'Space Grotesk',Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+canvas#stage{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.grain{position:fixed;inset:-100px;pointer-events:none;opacity:.06;z-index:50;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain .9s steps(5) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-30px,20px)}50%{transform:translate(20px,-40px)}75%{transform:translate(-10px,30px)}100%{transform:translate(0,0)}}
+
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:400}
+.acc{color:var(--accent)}
+.big{font-size:clamp(40px,4.4vw,72px);font-weight:300;letter-spacing:-.045em;line-height:.88;font-variant-numeric:tabular-nums}
+.mid{font-size:clamp(20px,1.9vw,28px);font-weight:300;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+
+/* chrome */
+#brand{position:fixed;left:40px;top:34px;z-index:10;display:flex;gap:14px;align-items:baseline}
+#brand b{font-weight:500;font-size:15px;letter-spacing:-.01em}
+#brand b span{color:var(--accent)}
+#index{position:fixed;right:40px;top:28px;z-index:10;display:flex;align-items:baseline;gap:6px;overflow:hidden;height:40px}
+#index .n{font-size:34px;font-weight:300;letter-spacing:-.04em;display:inline-block;font-variant-numeric:tabular-nums}
+#index .n.roll{animation:roll .9s var(--ease)}
+@keyframes roll{0%{transform:translateY(0);opacity:1}45%{transform:translateY(-110%);opacity:0}55%{transform:translateY(110%);opacity:0}100%{transform:translateY(0);opacity:1}}
+#meta{position:fixed;right:40px;bottom:36px;z-index:10;text-align:right}
+
+#nav{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:10;display:flex;gap:4px}
+#nav button{all:unset;cursor:pointer;width:110px;padding:14px 0 0;position:relative;display:flex;gap:6px;align-items:center;justify-content:center}
+#nav button::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:#2a2a2a}
+#nav button::after{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--fg);transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease)}
+#nav button.on::after{transform:scaleX(1)}
+#nav button .mono{transition:color .4s;font-size:9px}
+#nav button.on .mono,#nav button:hover .mono{color:var(--fg)}
+
+/* scene overlays */
+.scene-ui{position:fixed;inset:0;pointer-events:none;z-index:5}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .45s var(--out),transform .6s var(--out)}
+.scene-ui.on .rv{opacity:1;transform:none;transition:opacity .9s var(--out),transform 1.1s var(--out);transition-delay:calc(.45s + var(--i,0)*.07s)}
+.scene-ui.on .hit{pointer-events:auto}
+.take{position:fixed;left:40px;bottom:36px;max-width:320px;font-size:13.5px;line-height:1.45;color:#a9a9a4;font-weight:400}
+.take::before{content:'';display:block;width:18px;height:2px;background:var(--accent);margin-bottom:14px}
+.ro{display:flex;flex-direction:column;gap:8px}
+.ro .unit{margin-left:6px}
+.panel{position:fixed;display:flex;flex-direction:column;gap:26px}
+.row{display:flex;gap:30px;align-items:flex-end}
+.btns{display:flex;gap:6px}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:11px 15px 11px 12px;background:var(--panel);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#cfcfca;transition:background .3s,color .3s,transform .5s var(--back);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.btn:hover{background:#222;color:#fff}
+.btn:active{transform:scale(.96)}
+.led{width:6px;height:6px;border-radius:50%;background:#3a3a3a;transition:background .3s,box-shadow .3s}
+.btn.on .led{background:var(--accent);box-shadow:0 0 10px var(--accent),0 0 2px var(--accent)}
+.btn.alert .led{background:var(--alert);box-shadow:0 0 10px var(--alert)}
+.btn.success .led{background:var(--success);box-shadow:0 0 10px var(--success)}
+
+/* Formula Badge */
+.eq-tag{display:inline-block;padding:2px 6px;background:rgba(255,255,255,0.06);color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.1em;border-radius:2px;margin-bottom:4px}
+.formula-box{background:rgba(25,25,25,0.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.08);padding:14px 18px;border-radius:2px}
+.formula{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#d4d4ce;letter-spacing:.04em;line-height:1.6}
+.formula em{font-style:normal;color:var(--accent);font-weight:600}
+.formula sup, .formula sub{font-size:8.5px}
+
+/* knobs */
+.knobs{display:flex;gap:24px}
+.knob{display:flex;flex-direction:column;align-items:center;gap:10px}
+.dial{--p:.5;--r:0deg;width:54px;height:54px;border-radius:50%;position:relative;cursor:ns-resize;background:radial-gradient(circle at 50% 35%,#222,#161616);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 30px rgba(0,0,0,.5);touch-action:none}
+.dial::before{content:'';position:absolute;inset:-6px;border-radius:50%;
+  background:conic-gradient(from 225deg,var(--accent) 0 calc(var(--p)*270deg),#2c2c2c calc(var(--p)*270deg) 270deg,transparent 270deg);
+  -webkit-mask:radial-gradient(circle,transparent 31px,#000 31.5px,#000 33px,transparent 33.5px);mask:radial-gradient(circle,transparent 31px,#000 31.5px,#000 33px,transparent 33.5px)}
+.dial i{position:absolute;left:50%;top:6px;width:2px;height:12px;margin-left:-1px;background:var(--fg);transform-origin:50% 21px;transform:rotate(var(--r));border-radius:1px}
+.knob .kv{color:var(--fg);font-size:11px;letter-spacing:.06em;min-width:44px;text-align:center}
+
+/* matrix */
+.matrix{display:grid;grid-template-columns:auto 34px 34px;grid-template-rows:auto 34px 34px;gap:4px;align-items:center}
+.matrix .c{width:34px;height:34px;background:#1b1b1b;transition:background .6s var(--out),box-shadow .6s}
+.matrix .c.on{background:var(--accent);box-shadow:0 0 24px rgba(47,107,255,.55)}
+.matrix .mono{font-size:8.5px;letter-spacing:.14em}
+.matrix .h{text-align:center}
+.matrix .v{text-align:right;padding-right:8px}
+
+/* meter */
+.meter{position:relative;width:240px;height:22px}
+.meter .track{position:absolute;left:0;right:0;top:10px;height:2px;background:#2a2a2a}
+.meter .fill{position:absolute;left:0;top:10px;height:2px;width:0;background:var(--fg);transition:width 1.1s var(--out),background .4s}
+.meter.hot .fill{background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.meter .crit{position:absolute;top:2px;width:1px;height:18px;background:var(--fg)}
+.meter .crit span{position:absolute;top:-16px;left:-14px}
+.result{font-size:clamp(19px,1.8vw,26px);font-weight:500;letter-spacing:-.02em;height:1.2em;overflow:hidden;position:relative}
+.result span{display:block;transition:transform .8s var(--ease),opacity .5s}
+
+/* scene 4 & 5: step-by-step live formulas */
+.step{display:flex;gap:12px;margin-top:12px;align-items:flex-start}
+.sn{width:18px;height:18px;flex:none;border-radius:50%;border:1px solid #3a3a3a;font-family:'JetBrains Mono',monospace;font-size:9px;display:flex;align-items:center;justify-content:center;color:var(--accent);margin-top:1px}
+.step .mono{font-size:8.5px;margin-bottom:3px;letter-spacing:.14em}
+.formula b{font-weight:500;color:#fff}
+.formula .ok,.ok{color:var(--accent)}
+.formula .bad,.bad{color:var(--alert)}
+.dimq{color:#8d8d88;font-size:10.5px}
+.tiny{font-family:'JetBrains Mono',monospace;font-size:9px;color:#5f5f5b;letter-spacing:.04em;margin-top:12px;line-height:1.6}
+.verdict{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.vtxt{font-size:clamp(18px,1.7vw,25px);font-weight:500;letter-spacing:-.02em;transition:color .5s}
+.vbig{font-size:clamp(30px,3vw,46px);font-weight:300;letter-spacing:-.04em;line-height:.95;transition:color .5s;font-variant-numeric:tabular-nums}
+
+.flash-red{color:var(--alert)!important;transition:color .1s}
+.livev{transition:color .4s}
+
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;clip-path:inset(0 0 0 0);transition:clip-path 1.2s var(--ease)}
+#intro.out{clip-path:inset(0 0 100% 0)}
+#intro h1{font-weight:300;font-size:clamp(80px,14vw,200px);letter-spacing:-.06em;line-height:.8;overflow:hidden}
+#intro h1 span{display:inline-block;animation:rise 1.2s var(--out) both}
+#intro h1 span.b{color:var(--accent)}
+#intro .bar{width:180px;height:1px;background:#2a2a2a;position:relative;overflow:hidden}
+#intro .bar::after{content:'';position:absolute;inset:0;background:var(--fg);transform-origin:left;animation:load 1.3s var(--ease) both}
+@keyframes rise{from{transform:translateY(100%)}to{transform:none}}
+@keyframes load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+@media (max-width:1100px){.take{display:none}#nav button{width:80px}}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div class="grain"></div>
+
+<div id="intro">
+  <h1><span class="b" style="animation-delay:.05s">〈</span><span style="animation-delay:.12s">1010</span><span class="b" style="animation-delay:.19s">〉</span></h1>
+  <div class="bar"></div>
+  <div class="mono">Analytical Data — Interpretation &amp; Treatment</div>
+</div>
+
+<div id="brand"><b>USP<span>〈</span>1010<span>〉</span></b><span class="mono">Analytical data</span></div>
+<div id="index"><span class="n" id="idx">01</span><span class="mono">/ 05</span></div>
+<div id="meta" class="mono"><span id="fps">60</span> FPS &nbsp;·&nbsp; X <span id="mxv">0000</span> Y <span id="myv">0000</span></div>
+
+<nav id="nav">
+  <button data-s="0" class="on"><span class="mono">01 Acc/Prec</span></button>
+  <button data-s="1"><span class="mono">02 Dixon Q</span></button>
+  <button data-s="2"><span class="mono">03 Control</span></button>
+  <button data-s="3"><span class="mono">04 TOST</span></button>
+  <button data-s="4"><span class="mono">05 Rounding</span></button>
+</nav>
+
+<!-- ============ SCENE 1 UI ============ -->
+<section class="scene-ui on" id="ui1">
+  <div class="panel" style="right:6vw;top:50%;transform:translateY(-54%)">
+    <div class="formula-box rv" style="--i:0">
+      <div class="eq-tag">USP 〈1010〉 Eq 1, 2 &amp; 3</div>
+      <div class="formula">Ȳ = Σ Y<sub>i</sub> / n &nbsp;·&nbsp; s = √[ Σ(Y<sub>i</sub> − Ȳ)<sup>2</sup> / (n − 1) ]</div>
+      <div class="formula"><em>%RSD (%CV)</em> = (s / Ȳ) × 100%</div>
+    </div>
+    <div class="row rv" style="--i:1">
+      <div class="ro"><span class="mono">Mean <span class="unit">% true</span></span><span class="big" id="s1mean">—</span></div>
+    </div>
+    <div class="row rv" style="--i:2">
+      <div class="ro"><span class="mono">RSD %</span><span class="big acc" id="s1rsd">—</span></div>
+    </div>
+    <div class="row rv" style="--i:3">
+      <div class="ro"><span class="mono">SD</span><span class="mid" id="s1sd">—</span></div>
+      <div class="ro"><span class="mono">Bias</span><span class="mid" id="s1bias">—</span></div>
+      <div class="ro"><span class="mono">n</span><span class="mid" id="s1n">0</span></div>
+    </div>
+    <div class="matrix rv" style="--i:4">
+      <span></span><span class="mono h">Acc.</span><span class="mono h">Bias</span>
+      <span class="mono v">Precise</span><span class="c" id="m-pa"></span><span class="c" id="m-pb"></span>
+      <span class="mono v">Scatter</span><span class="c" id="m-ia"></span><span class="c" id="m-ib"></span>
+    </div>
+  </div>
+  <div class="panel" style="left:40px;top:50%;transform:translateY(-50%);gap:34px">
+    <div class="knobs rv hit" style="--i:5">
+      <div class="knob" id="k-bias"><div class="dial"><i></i></div><span class="mono">Bias</span><span class="mono kv">0.0</span></div>
+      <div class="knob" id="k-spread"><div class="dial"><i></i></div><span class="mono">Spread</span><span class="mono kv">0.0</span></div>
+    </div>
+    <div class="btns rv hit" style="--i:6">
+      <button class="btn" id="b-auto"><b class="led"></b>Auto</button>
+      <button class="btn" id="b-clear"><b class="led"></b>Clear</button>
+    </div>
+  </div>
+  <p class="take rv" style="--i:7">Accuracy is where the mean lands. Precision is how tightly the results agree.</p>
+</section>
+
+<!-- ============ SCENE 2 UI ============ -->
+<section class="scene-ui" id="ui2">
+  <div class="panel" style="left:40px;top:14vh;gap:18px">
+    <div class="formula-box rv" style="--i:0">
+      <div class="eq-tag">USP 〈1010〉 Eq 49 · Dixon r<sub>10</sub></div>
+      <div class="formula">Q = |X<sub>suspect</sub> − X<sub>nearest</sub>| / (X<sub>max</sub> − X<sub>min</sub>)</div>
+      <div class="formula">Criterion: Reject if <em>Q<sub>calc</sub> &gt; Q<sub>crit</sub>(n, α=0.05)</em></div>
+    </div>
+    <div class="ro rv" style="--i:1"><span class="mono">Dixon r<sub>10</sub> · Q</span><span class="big" id="s2q">—</span></div>
+    <div class="meter rv" id="s2meter" style="--i:2"><div class="track"></div><div class="fill" id="s2fill"></div><div class="crit" id="s2crit" style="left:52.6%"><span class="mono">0.526</span></div></div>
+  </div>
+  <div class="panel" style="right:6vw;top:14vh;gap:20px;align-items:flex-end;text-align:right">
+    <div class="result rv" style="--i:1"><span id="s2res" style="transform:translateY(110%)">—</span></div>
+    <div class="row rv" style="--i:2">
+      <div class="ro"><span class="mono">n</span><span class="mid" id="s2n">8</span></div>
+      <div class="ro"><span class="mono">Mean mg/mL</span><span class="mid" id="s2mean">—</span></div>
+      <div class="ro"><span class="mono">SD</span><span class="mid" id="s2sd">—</span></div>
+    </div>
+  </div>
+  <div class="hit rv" style="--i:3;position:fixed;left:50%;bottom:105px;transform:translateX(-50%)">
+    <button class="btn" id="b-test"><b class="led"></b>Apply test</button>
+  </div>
+  <p class="take rv" style="--i:4">A statistical outlier is a flag, not a verdict — rejection needs an assignable cause.</p>
+</section>
+
+<!-- ============ SCENE 3 UI ============ -->
+<section class="scene-ui" id="ui3">
+  <div class="panel" style="right:5vw;top:50%;transform:translateY(-52%);gap:22px;width:250px">
+    <div class="formula-box rv" style="--i:0">
+      <div class="eq-tag">USP 〈1010〉 Appendix 1 · Eq 35</div>
+      <div class="formula">UCL = Ȳ + 3 · (MR̄ / d<sub>2</sub>)</div>
+      <div class="formula">LCL = Ȳ − 3 · (MR̄ / d<sub>2</sub>) &nbsp;<span class="mono" style="color:var(--accent)">d₂=1.128</span></div>
+    </div>
+    <div class="ro rv" style="--i:1"><span class="mono"><b class="led" style="display:inline-block;margin-right:8px;background:var(--accent);box-shadow:0 0 8px var(--accent)"></b>Live · I-chart</span><span class="big livev" id="s3v" style="font-size:clamp(50px,5vw,84px)">—</span></div>
+    <div class="row rv" style="--i:2;gap:20px">
+      <div class="ro"><span class="mono">UCL</span><span class="mid" id="s3ucl">37.0</span></div>
+      <div class="ro"><span class="mono">CL</span><span class="mid" style="color:#8a8a86">31.2</span></div>
+      <div class="ro"><span class="mono">LCL</span><span class="mid" id="s3lcl">25.4</span></div>
+    </div>
+    <div class="ro rv" style="--i:3"><span class="mono">Out of control</span><span class="mid" id="s3ooc">0</span></div>
+    <div class="btns rv hit" style="--i:4">
+      <button class="btn" id="b-shift"><b class="led"></b>Shift</button>
+      <button class="btn" id="b-spike"><b class="led"></b>Spike</button>
+    </div>
+  </div>
+  <p class="take rv" style="--i:5">Limits are the voice of the process — a breach demands investigation.</p>
+</section>
+
+<!-- ============ SCENE 4 UI (TOST EQUIVALENCE) ============ -->
+<section class="scene-ui" id="ui4">
+  <div class="panel" style="left:40px;top:13vh;gap:16px;width:min(400px,29vw)">
+    <div class="formula-box rv" style="--i:0">
+      <div class="eq-tag">USP 〈1010〉 Eq 52 · Appendix 3 · TOST</div>
+      <div class="formula dimq">H₀: |μ<sub>N</sub> − μ<sub>O</sub>| ≥ d &nbsp;vs&nbsp; H<sub>a</sub>: |μ<sub>N</sub> − μ<sub>O</sub>| &lt; d</div>
+      <div class="step"><span class="sn">1</span><div><div class="mono">Difference of means</div>
+        <div class="formula">Δ = Ȳ<sub>N</sub> − Ȳ<sub>O</sub> = <b id="f4mn">—</b> − <b id="f4mo">—</b> = <em id="f4d">—</em></div></div></div>
+      <div class="step"><span class="sn">2</span><div><div class="mono">Standard error of Δ</div>
+        <div class="formula">SE = s<sub>p</sub>·√(1/n + 1/n) = <b id="f4sp">—</b> × √(2/<b id="f4n">—</b>) = <em id="f4se">—</em></div></div></div>
+      <div class="step"><span class="sn">3</span><div><div class="mono">90% CI = 100(1 − 2α)%, α = 0.05</div>
+        <div class="formula">Δ ± t<sub>0.95, df=<span id="f4df">—</span></sub> × SE = <em id="f4d2">—</em> ± <b id="f4t">—</b> × <em id="f4se2">—</em></div>
+        <div class="formula">= [ <em id="f4lb">—</em> , <em id="f4ub">—</em> ]</div></div></div>
+      <div class="step"><span class="sn">4</span><div><div class="mono">Two one-sided tests · d = 2.00</div>
+        <div class="formula"><span id="f4t1">—</span></div><div class="formula"><span id="f4t2">—</span></div></div></div>
+    </div>
+  </div>
+  <div class="panel" style="right:5vw;top:13vh;gap:24px;align-items:flex-end;text-align:right">
+    <div class="verdict rv" style="--i:1"><span class="mono">Difference test · t-test 95%</span><span class="vtxt" id="v4t">—</span><span class="mono" id="v4p">p = —</span></div>
+    <div class="verdict rv" style="--i:2"><span class="mono">Equivalence · TOST 90%</span><span class="vtxt" id="v4e">—</span></div>
+    <div class="knobs rv hit" style="--i:3">
+      <div class="knob" id="k4d"><div class="dial"><i></i></div><span class="mono">True Δ</span><span class="mono kv">0</span></div>
+      <div class="knob" id="k4s"><div class="dial"><i></i></div><span class="mono">Noise σ</span><span class="mono kv">0</span></div>
+      <div class="knob" id="k4n"><div class="dial"><i></i></div><span class="mono">n / group</span><span class="mono kv">0</span></div>
+    </div>
+    <div class="btns rv hit" style="--i:4">
+      <button class="btn" id="b4new"><b class="led"></b>New study</button>
+      <button class="btn" id="b4noisy"><b class="led"></b>Noisy</button>
+      <button class="btn" id="b4prec"><b class="led"></b>Precise</button>
+    </div>
+  </div>
+  <p class="take rv" style="--i:5">"No significant difference" is not proof of equivalence. Only a 90% CI inside ±d is.</p>
+</section>
+
+<!-- ============ SCENE 5 UI (ROUNDING) ============ -->
+<section class="scene-ui" id="ui5">
+  <div class="panel" style="left:40px;top:13vh;gap:22px;width:min(390px,26vw)">
+    <div class="formula-box rv" style="--i:0">
+      <div class="eq-tag">USP 〈1010〉 · ASTM E29 · GN 7.20</div>
+      <div class="formula dimq">"Carry out calculations with the test data exactly and round only the final result."</div>
+      <div class="step"><span class="sn">ƒ</span><div><div class="mono">Assay (worked example)</div>
+        <div class="formula">% = (A<sub>s</sub>/A<sub>std</sub>) × (W<sub>std</sub>/W<sub>s</sub>) × P × 100</div></div></div>
+      <div class="step"><span class="sn">A</span><div><div class="mono">Round every step · k = <span id="f5k">2</span> decimals</div>
+        <div class="formula" id="f5a">—</div></div></div>
+      <div class="step"><span class="sn">B</span><div><div class="mono">Full precision · round once</div>
+        <div class="formula" id="f5b">—</div></div></div>
+      <div class="tiny" id="f5raw">—</div>
+    </div>
+    <div class="knobs rv hit" style="--i:1">
+      <div class="knob" id="k5a"><div class="dial"><i></i></div><span class="mono">Sample area A<sub>s</sub></span><span class="mono kv">0</span></div>
+      <div class="knob" id="k5k"><div class="dial"><i></i></div><span class="mono">Decimals k</span><span class="mono kv">0</span></div>
+    </div>
+    <div class="btns rv hit" style="--i:2"><button class="btn" id="b5run"><b class="led"></b>Run</button></div>
+  </div>
+  <div class="panel" style="right:5vw;top:13vh;gap:24px;align-items:flex-end;text-align:right">
+    <div class="verdict rv" style="--i:1"><span class="mono">Spec · reported ≥ 98.0 %</span><span class="vbig" id="v5s">—</span></div>
+    <div class="verdict rv" style="--i:2"><span class="mono">A · round every step</span><span class="vtxt" id="v5a">—</span></div>
+    <div class="verdict rv" style="--i:3"><span class="mono">B · round once (correct)</span><span class="vtxt" id="v5b">—</span></div>
+    <div class="verdict rv" style="--i:4"><span class="mono">Error from early rounding</span><span class="vtxt" id="v5e">—</span></div>
+  </div>
+  <p class="take rv" style="--i:5">Each early rounding throws away digits. The lost error builds up and can flip PASS / OOS.</p>
+</section>
+
+<script>
+(() => {
+/* ================================================================ core */
+const cvs = document.getElementById('stage'), ctx = cvs.getContext('2d');
+const ACC = '#2f6bff', ALERT = '#ff3b30', SUCCESS = '#10b981', WARN = '#f59e0b', FG = '#f2f2ee';
+const MONO = '"JetBrains Mono", ui-monospace, monospace';
+let W = 0, H = 0, DPR = 1, now = performance.now() / 1000;
+const mouse = { x: -999, y: -999, in: false, down: false };
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+function bez(x1, y1, x2, y2) {
+  const f = (t, a, b) => (((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t + 3 * a) * t;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1;
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 24; i++) { const c = f(t, x1, x2); if (Math.abs(c - x) < 1e-5) break; if (c < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+    return f(t, y1, y2); };
+}
+const E = { inOut: bez(.76, 0, .24, 1), out: bez(.16, 1, .3, 1), expo: bez(.19, 1, .22, 1), inQ: bez(.55, 0, .9, .4), back: bez(.34, 1.56, .64, 1), soft: bez(.65, 0, .35, 1) };
+
+class Spring { constructor(v, k = 170, c = 22) { this.x = v; this.to = v; this.vel = 0; this.k = k; this.c = c; }
+  step(dt) { const f = -this.k * (this.x - this.to) - this.c * this.vel; this.vel += f * dt; this.x += this.vel * dt; return this.x; }
+  snap(v) { this.x = this.to = v; this.vel = 0; } }
+
+class Num { constructor(id, dec = 2, k = 9) { this.el = document.getElementById(id); this.dec = dec; this.v = 0; this.to = 0; this.k = k; this.blank = true; this.sign = false; }
+  set(v) { if (v == null || !isFinite(v)) { this.blank = true; return; } if (this.blank) this.v = v; this.blank = false; this.to = v; }
+  tick(dt) { let s; if (this.blank) s = '—'; else { this.v += (this.to - this.v) * (1 - Math.exp(-this.k * dt)); s = (this.sign && this.v >= 0.005 ? '+' : '') + this.v.toFixed(this.dec); }
+    if (this.el && this.el.textContent !== s) this.el.textContent = s; } }
+
+const tweens = [];
+function tween(dur, ease, fn, done, delay = 0) { const t = { t0: now + delay, dur, ease, fn, done, dead: false }; tweens.push(t); return t; }
+function runTweens() { for (let i = tweens.length - 1; i >= 0; i--) { const t = tweens[i]; if (t.dead) { tweens.splice(i, 1); continue; }
+  const p = (now - t.t0) / t.dur; if (p < 0) continue; t.fn && t.fn(t.ease(clamp(p))); if (p >= 1) { tweens.splice(i, 1); t.done && t.done(); } } }
+
+function txt(s, x, y, { size = 9, color = '#6e6e6a', align = 'left', base = 'alphabetic', weight = 400, spacing = '0.14em', font = MONO } = {}) {
+  ctx.font = `${weight} ${size}px ${font}`; if ('letterSpacing' in ctx) ctx.letterSpacing = spacing;
+  ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(s, x, y);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+function xbar(x, y, color, size = 10) {
+  txt('x', x, y, { align: 'center', color, size, spacing: '0px' });
+  ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - size * .32, y - size * .78); ctx.lineTo(x + size * .32, y - size * .78); ctx.stroke();
+}
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const mix = (h1, h2, t) => { const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
+  const r = Math.round(lerp(a >> 16, b >> 16, t)), g = Math.round(lerp((a >> 8) & 255, (b >> 8) & 255, t)), bl = Math.round(lerp(a & 255, b & 255, t));
+  return `rgb(${r},${g},${bl})`; };
+
+/* cached background */
+const bgC = document.createElement('canvas'), bgX = bgC.getContext('2d');
+function buildBg() {
+  bgC.width = W * DPR; bgC.height = H * DPR; bgX.setTransform(DPR, 0, 0, DPR, 0, 0);
+  bgX.fillStyle = '#121212'; bgX.fillRect(0, 0, W, H);
+  bgX.fillStyle = 'rgba(255,255,255,0.045)';
+  const g = 32; for (let x = (W % g) / 2; x < W; x += g) for (let y = (H % g) / 2; y < H; y += g) bgX.fillRect(x - .5, y - .5, 1, 1);
+}
+function vignette() {
+  const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+/* knob */
+function knob(id, min, max, val, onChange) {
+  const el = document.getElementById(id); if (!el) return;
+  const dial = el.querySelector('.dial'), kv = el.querySelector('.kv'); let v = val, sy = 0, sv = 0;
+  const set = nv => { v = clamp(nv, min, max); const p = (v - min) / (max - min);
+    dial.style.setProperty('--p', p); dial.style.setProperty('--r', (-135 + p * 270) + 'deg');
+    kv.textContent = (min < 0 && v > 0.04 ? '+' : '') + v.toFixed(max > 20 ? 0 : (max - min < 5 ? 2 : 1)); onChange(v); };
+  dial.addEventListener('pointerdown', e => { dial.setPointerCapture(e.pointerId); sy = e.clientY; sv = v; e.stopPropagation(); });
+  dial.addEventListener('pointermove', e => { if (dial.hasPointerCapture(e.pointerId)) set(sv + (sy - e.clientY) / 180 * (max - min)); });
+  dial.addEventListener('dblclick', () => set(val));
+  dial.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); set(v - Math.sign(e.deltaY) * (max - min) / 40); }, { passive: false });
+  set(val);
+}
+
+/* ================================================================ SCENE 1 — precision vs accuracy */
+const S1 = {
+  ui: document.getElementById('ui1'),
+  pts: [], rip: [], auto: false, acc: 0, bias: 0, spread: 1.6, hint: 1, cls: '',
+  mx: new Spring(0, 120, 20), my: new Spring(0, 120, 20), sr: new Spring(0, 110, 19), gm: new Spring(100, 110, 19), gs: new Spring(1.5, 110, 19), on: new Spring(0, 90, 16),
+  n: { n: new Num('s1n', 0), mean: new Num('s1mean', 2), sd: new Num('s1sd', 2), rsd: new Num('s1rsd', 2), bias: new Num('s1bias', 2) },
+  resize() { this.cx = W > 1000 ? W * .45 : W * .5; this.cy = H * .43; this.R = Math.min(W * .2, H * .27); this.axY = this.cy + this.R + 72;
+    this.mx.snap(this.cx); this.my.snap(this.cy); },
+  toPx(v) { return this.cx + (v - 100) / 10 * this.R; },
+  drop(x, y) {
+    this.pts.push({ x, y, v: 100 + (x - this.cx) / this.R * 10, h: H * .45 + Math.random() * 90, vel: 0, landed: false, hit: false, born: now, dead: 0 });
+    const alive = this.pts.filter(p => !p.dead); if (alive.length > 70) alive[0].dead = now;
+    this.hint = 0;
+  },
+  clear() { this.pts.forEach(p => { if (!p.dead) p.dead = now + Math.random() * .3; }); },
+  down(x, y) { if (Math.hypot(x - this.cx, y - this.cy) < this.R * 1.35) this.drop(x, y); },
+  cursor(x, y) { return Math.hypot(x - this.cx, y - this.cy) < this.R * 1.35 ? 'none' : 'default'; },
+  update(dt) {
+    if (this.auto) { this.acc += dt; while (this.acc > .1) { this.acc -= .1;
+      const v = this.bias + gauss() * this.spread; this.drop(this.cx + v / 10 * this.R, this.cy + gauss() * this.spread / 10 * this.R); } }
+    for (const p of this.pts) { if (p.landed) continue;
+      p.vel += 3000 * dt; p.h -= p.vel * dt;
+      if (p.h <= 0) { p.h = 0; if (!p.hit) { p.hit = true; this.rip.push({ x: p.x, y: p.y, t: now }); }
+        p.vel = -p.vel * .36; if (Math.abs(p.vel) < 80) { p.landed = true; p.vel = 0; } } }
+    this.pts = this.pts.filter(p => !p.dead || now - p.dead < .5);
+    this.rip = this.rip.filter(r => now - r.t < .9);
+    const L = this.pts.filter(p => p.landed && !p.dead), n = L.length;
+    let mean = NaN, sd = NaN, my = this.cy;
+    if (n) { mean = L.reduce((a, p) => a + p.v, 0) / n; my = L.reduce((a, p) => a + p.y, 0) / n;
+      sd = n > 1 ? Math.sqrt(L.reduce((a, p) => a + (p.v - mean) ** 2, 0) / (n - 1)) : NaN; }
+    this.stat = { n, mean, sd };
+    if (n) { this.mx.to = this.toPx(mean); this.my.to = my; this.gm.to = mean; }
+    this.sr.to = n > 1 ? sd / 10 * this.R : 0; this.gs.to = n > 1 ? Math.max(sd, .12) : 1.5;
+    this.on.to = n > 1 ? 1 : 0;
+    [this.mx, this.my, this.sr, this.gm, this.gs, this.on].forEach(s => s.step(dt));
+    this.n.n.set(n); this.n.mean.set(n ? mean : NaN); this.n.sd.set(n > 1 ? sd : NaN);
+    this.n.rsd.set(n > 1 ? sd / mean * 100 : NaN); this.n.bias.sign = true; this.n.bias.set(n ? mean - 100 : NaN);
+    Object.values(this.n).forEach(x => x.tick(dt));
+    let cls = ''; if (n >= 3) cls = (sd / mean * 100 <= 2 ? 'p' : 'i') + (Math.abs(mean - 100) <= 1.5 ? 'a' : 'b');
+    if (cls !== this.cls) { this.cls = cls; ['pa', 'pb', 'ia', 'ib'].forEach(k => document.getElementById('m-' + k).classList.toggle('on', k === cls)); }
+  },
+  draw() {
+    const { cx, cy, R, axY } = this;
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx - R - 60, cy); ctx.lineTo(cx + R + 60, cy); ctx.moveTo(cx, cy - R - 60); ctx.lineTo(cx, cy + R + 30); ctx.stroke();
+    for (let k = 1; k <= 5; k++) { ctx.beginPath(); ctx.arc(cx, cy, R * k / 5, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255,255,255,${k === 5 ? .16 : .06 + (k === 1 ? .05 : 0)})`; ctx.stroke(); }
+    const rot = now * .02;
+    for (let i = 0; i < 120; i++) { const a = rot + i / 120 * Math.PI * 2, l = i % 10 === 0 ? 9 : 4;
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (R + 10), cy + Math.sin(a) * (R + 10)); ctx.lineTo(cx + Math.cos(a) * (R + 10 + l), cy + Math.sin(a) * (R + 10 + l));
+      ctx.strokeStyle = i % 10 === 0 ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.1)'; ctx.stroke(); }
+    ctx.fillStyle = FG; ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
+    txt('TARGET', cx + 8, cy - 8, { size: 8 });
+
+    const a0 = this.toPx(90), a1 = this.toPx(110);
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.moveTo(a0, axY); ctx.lineTo(a1, axY); ctx.stroke();
+    for (let v = 90; v <= 110; v++) { const x = this.toPx(v), big = v % 5 === 0;
+      ctx.strokeStyle = big ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.moveTo(x, axY); ctx.lineTo(x, axY + (big ? 7 : 4)); ctx.stroke();
+      if (big) txt(String(v), x, axY + 20, { align: 'center', size: 9 }); }
+    txt('% TRUE', a1 + 14, axY + 3, { size: 8 });
+    ctx.fillStyle = FG; ctx.beginPath(); ctx.moveTo(cx, axY - 1); ctx.lineTo(cx - 4, axY - 8); ctx.lineTo(cx + 4, axY - 8); ctx.fill();
+
+    const L = this.pts.filter(p => p.landed);
+    for (const p of L) { const a = p.dead ? clamp(1 - (now - p.dead) / .5) : 1; if (a <= 0) continue;
+      ctx.strokeStyle = `rgba(255,255,255,${.04 * a})`; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, axY); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${.55 * a})`; ctx.beginPath(); ctx.moveTo(p.x, axY - 6); ctx.lineTo(p.x, axY); ctx.stroke(); }
+
+    const on = clamp(this.on.x);
+    if (on > .01) { const m = this.gm.x, s = this.gs.x, hgt = Math.min(120, 18 / s * 6) * on;
+      ctx.beginPath(); ctx.moveTo(a0, axY);
+      for (let x = a0; x <= a1; x += 2) { const v = 90 + (x - a0) / (a1 - a0) * 20; ctx.lineTo(x, axY - hgt * Math.exp(-.5 * ((v - m) / s) ** 2)); }
+      ctx.lineTo(a1, axY); const gr = ctx.createLinearGradient(0, axY - hgt, 0, axY); gr.addColorStop(0, rgba(ACC, .28 * on)); gr.addColorStop(1, rgba(ACC, 0));
+      ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = rgba(ACC, .95 * on); ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1;
+      const mx = this.toPx(m); ctx.strokeStyle = rgba(ACC, on); ctx.beginPath(); ctx.moveTo(mx, axY - hgt - 10); ctx.lineTo(mx, axY + 8); ctx.stroke();
+      xbar(mx, axY - hgt - 16, rgba(ACC, on), 11); }
+
+    for (const r of this.rip) { const p = (now - r.t) / .9, e = E.out(p);
+      ctx.strokeStyle = rgba(ACC, (1 - p) * .8); ctx.beginPath(); ctx.arc(r.x, r.y, 4 + e * 30, 0, Math.PI * 2); ctx.stroke(); }
+
+    const last = this.pts.length ? this.pts[this.pts.length - 1] : null;
+    for (const p of this.pts) {
+      let a = p.dead ? clamp(1 - (now - p.dead) / .5) : 1; if (a <= 0) continue; a *= clamp((now - p.born) / .12);
+      const yy = p.y - p.h;
+      if (!p.landed) {
+        const sh = clamp(1 - p.h / (H * .5)); ctx.fillStyle = `rgba(0,0,0,${.6 * sh})`;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 2 + 5 * sh, 1 + 1.6 * sh, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(255,255,255,${.12 * sh})`; ctx.beginPath(); ctx.ellipse(p.x, p.y, 3 + 5 * sh, 1.2 + 1.6 * sh, 0, 0, Math.PI * 2); ctx.stroke();
+        const tl = Math.min(90, Math.abs(p.vel) * .05); const g = ctx.createLinearGradient(0, yy - tl, 0, yy);
+        g.addColorStop(0, rgba(ACC, 0)); g.addColorStop(1, rgba(ACC, .9 * a)); ctx.strokeStyle = g; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(p.x, yy - tl); ctx.lineTo(p.x, yy); ctx.stroke(); ctx.lineWidth = 1;
+      }
+      const isNew = p === last; const sc = p.dead ? 1 + (1 - a) * 1.5 : 1;
+      ctx.fillStyle = isNew ? ACC : `rgba(242,242,238,${.9 * a})`;
+      if (isNew) { ctx.shadowColor = ACC; ctx.shadowBlur = 14; }
+      ctx.beginPath(); ctx.arc(p.x, yy, (isNew ? 4.5 : 3.2) * sc, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    }
+
+    if (this.stat && this.stat.n) {
+      const mx = this.mx.x, my = this.my.x;
+      ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(mx, my); ctx.stroke();
+      if (this.sr.x > 1) { ctx.save(); ctx.translate(mx, my); ctx.rotate(now * .4); ctx.setLineDash([2, 6]); ctx.strokeStyle = rgba(ACC, .9 * on);
+        ctx.beginPath(); ctx.arc(0, 0, Math.max(0, this.sr.x), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.setLineDash([]); ctx.strokeStyle = rgba(ACC, .25 * on); ctx.beginPath(); ctx.arc(mx, my, Math.max(0, this.sr.x * 2), 0, Math.PI * 2); ctx.stroke();
+        txt('1s', mx + this.sr.x * .72 + 6, my - this.sr.x * .72 - 4, { color: ACC, size: 8 });
+        txt('2s', mx + this.sr.x * 1.42 + 6, my - this.sr.x * 1.42 - 4, { color: rgba(ACC, .5), size: 8 }); }
+      ctx.setLineDash([]); ctx.strokeStyle = ACC; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.moveTo(mx - 12, my); ctx.lineTo(mx - 4, my); ctx.moveTo(mx + 4, my); ctx.lineTo(mx + 12, my);
+      ctx.moveTo(mx, my - 12); ctx.lineTo(mx, my - 4); ctx.moveTo(mx, my + 4); ctx.lineTo(mx, my + 12); ctx.stroke(); ctx.lineWidth = 1;
+    }
+
+    if (this.hint > 0) { const a = .5 + .5 * Math.sin(now * 3);
+      txt('CLICK TARGET TO MEASURE', cx, cy - R - 44, { align: 'center', color: `rgba(242,242,238,${.35 + .4 * a})`, size: 9 }); }
+
+    if (mouse.in && active === this && Math.hypot(mouse.x - cx, mouse.y - cy) < R * 1.35) {
+      const x = mouse.x, y = mouse.y; ctx.strokeStyle = FG; ctx.beginPath();
+      ctx.moveTo(x - 9, y); ctx.lineTo(x - 3, y); ctx.moveTo(x + 3, y); ctx.lineTo(x + 9, y); ctx.moveTo(x, y - 9); ctx.lineTo(x, y - 3); ctx.moveTo(x, y + 3); ctx.lineTo(x, y + 9); ctx.stroke();
+      ctx.strokeStyle = 'rgba(47,107,255,.35)'; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(x, y + 12); ctx.lineTo(x, axY - 2); ctx.stroke(); ctx.setLineDash([]);
+      txt((100 + (x - cx) / R * 10).toFixed(1), x + 12, y - 10, { color: FG, size: 10 });
+    }
+  }
+};
+
+/* ================================================================ SCENE 2 — outlier (Dixon Q) */
+const QCRIT = 0.526;
+const S2 = {
+  ui: document.getElementById('ui2'),
+  base: [49.82, 49.86, 49.89, 49.93, 49.96, 50.00, 50.05],
+  lo: 49.5, hi: 52.5, nodes: [], state: 'idle', timers: [], scanP: -1, dimP: 0, drag: false, dragged: false,
+  mean: new Spring(0, 110, 19),
+  n: { q: new Num('s2q', 3, 7), n: new Num('s2n', 0), mean: new Num('s2mean', 3), sd: new Num('s2sd', 3) },
+  resEl: document.getElementById('s2res'), fill: document.getElementById('s2fill'), meter: document.getElementById('s2meter'),
+  resize() { this.x0 = W * .1; this.x1 = W * .9; this.ay = H * .58; this.nodes.forEach(n => n.sx.snap(this.px(n.v))); this.mean.snap(this.px(this.calcMean())); },
+  px(v) { return lerp(this.x0, this.x1, (v - this.lo) / (this.hi - this.lo)); },
+  val(x) { return lerp(this.lo, this.hi, (x - this.x0) / (this.x1 - this.x0)); },
+  get sus() { return this.nodes[this.nodes.length - 1]; },
+  included() { return this.nodes.filter(n => !(n.sus && this.state === 'rejected')); },
+  calcMean() { const a = this.included(); return a.reduce((s, n) => s + n.v, 0) / (a.length || 1); },
+  enter() {
+    this.kill(); this.state = 'idle'; this.scanP = -1; this.dimP = 0; this.dragged = false;
+    document.getElementById('b-test').classList.remove('on');
+    this.nodes = this.base.map((v, i) => ({ v, sx: new Spring(this.px(v), 90, 15), ph: i * 1.7, flash: 0, sus: false, fall: 0, hot: 0, trail: [] }));
+    const s = { v: 50.08, sx: new Spring(this.px(50.08), 60, 13), ph: 9, flash: 0, sus: true, fall: 0, hot: 0, trail: [] }; this.nodes.push(s);
+    this.mean.snap(this.px(this.calcMean())); this.setRes('—', false);
+    this.fill.style.width = '0'; this.meter.classList.remove('hot'); this.n.q.set(NaN);
+    this.drift = tween(2.8, E.inOut, e => { s.v = lerp(50.08, 51.80, e); }, null, 1.1);
+  },
+  kill() { this.timers.forEach(t => t.dead = true); this.timers = []; },
+  later(d, fn) { this.timers.push(tween(.001, E.out, null, fn, d)); },
+  setRes(t, show, alert) { const el = this.resEl;
+    el.style.transform = 'translateY(-110%)'; el.style.opacity = 0;
+    setTimeout(() => { el.textContent = t; el.style.transition = 'none'; el.style.transform = 'translateY(110%)'; void el.offsetWidth;
+      el.style.transition = ''; if (show) { el.style.transform = 'none'; el.style.opacity = 1; } el.style.color = alert ? 'var(--accent)' : ''; }, 300); },
+  stats() { const v = this.nodes.map(n => n.v).sort((a, b) => a - b), mx = v[v.length - 1], gap = mx - v[v.length - 2], range = mx - v[0];
+    return { min: v[0], second: v[v.length - 2], max: mx, gap, range, q: gap / range }; },
+  toggle() {
+    const b = document.getElementById('b-test');
+    if (this.state === 'idle') {
+      if (this.drift) this.drift.dead = true;
+      b.classList.add('on'); this.state = 'scan'; this.kill(); const st = this.stats(); this.res = st;
+      this.timers.push(tween(1.6, E.soft, e => this.scanP = e, () => {
+        this.scanP = -1; this.state = 'eval';
+        this.timers.push(tween(.9, E.out, e => this.dimP = e));
+        this.n.q.set(st.q); this.fill.style.width = (clamp(st.q) * 100) + '%'; this.meter.classList.toggle('hot', st.q > QCRIT);
+        this.later(.9, () => {
+          if (st.q > QCRIT) { this.setRes('Outlier detected', true, true); this.timers.push(tween(.6, E.out, e => this.sus.hot = e));
+            this.later(1.5, () => { this.state = 'rejected'; this.setRes('Rejected', true, true);
+              this.timers.push(tween(1.1, E.inOut, e => this.sus.fall = e)); }); }
+          else this.setRes('Retained', true, false);
+        });
+      }));
+    } else {
+      b.classList.remove('on'); this.kill(); const s = this.sus, f0 = s.fall, h0 = s.hot, d0 = this.dimP;
+      this.state = 'idle'; this.scanP = -1; this.setRes('—', false);
+      this.fill.style.width = '0'; this.meter.classList.remove('hot'); this.n.q.set(NaN);
+      this.timers.push(tween(.9, E.inOut, e => { s.fall = f0 * (1 - e); s.hot = h0 * (1 - e); this.dimP = d0 * (1 - e); }));
+    }
+  },
+  hitSus(x, y) { const s = this.sus; return this.state === 'idle' && Math.hypot(x - s.sx.x, y - this.nodeY(s)) < 22; },
+  nodeY(n) { return this.ay - 46 + Math.sin(now * 1.3 + n.ph) * 5 + E.inOut(n.fall) * 150; },
+  down(x, y) { if (this.hitSus(x, y)) { this.drag = true; this.dragged = true; if (this.drift) this.drift.dead = true; } },
+  move(x) { if (this.drag) this.sus.v = clamp(this.val(x), 50.07, 52.3); },
+  up() { this.drag = false; },
+  cursor(x, y) { return this.drag ? 'grabbing' : this.hitSus(x, y) ? 'grab' : 'default'; },
+  update(dt) {
+    for (const n of this.nodes) { n.sx.to = this.px(n.v); n.sx.step(dt); n.flash = Math.max(0, n.flash - dt * 1.6);
+      if (this.scanP >= 0) { const sx = lerp(this.x0 - 30, this.x1 + 30, this.scanP); if (Math.abs(sx - n.sx.x) < 8 && n.flash < .2) n.flash = 1; }
+      if (n.sus) { n.trail.push({ x: n.sx.x, y: this.nodeY(n) }); if (n.trail.length > 18) n.trail.shift(); } }
+    this.mean.to = this.px(this.calcMean()); this.mean.step(dt);
+    const inc = this.included(), m = this.calcMean(); const sd = Math.sqrt(inc.reduce((a, n) => a + (n.v - m) ** 2, 0) / (inc.length - 1));
+    this.n.n.set(inc.length); this.n.mean.set(m); this.n.sd.set(sd); Object.values(this.n).forEach(x => x.tick(dt));
+  },
+  draw() {
+    const { x0, x1, ay } = this;
+    ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.moveTo(x0, ay); ctx.lineTo(x1, ay); ctx.stroke();
+    for (let v = 49.5; v <= 52.501; v += .1) { const x = this.px(v), k = Math.round(v * 10), big = k % 5 === 0;
+      ctx.strokeStyle = big ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(x, ay); ctx.lineTo(x, ay + (big ? 8 : 4)); ctx.stroke();
+      if (big) txt(v.toFixed(1), x, ay + 22, { align: 'center', size: 9 }); }
+    txt('mg/mL', x1 + 14, ay + 3, { size: 8 });
+
+    const mx = this.mean.x; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(mx, ay - 110); ctx.lineTo(mx, ay); ctx.stroke(); ctx.setLineDash([]);
+    xbar(mx, ay - 118, FG, 12);
+
+    if (this.scanP >= 0) { const sx = lerp(x0 - 30, x1 + 30, this.scanP);
+      const g = ctx.createLinearGradient(sx - 160, 0, sx, 0); g.addColorStop(0, rgba(ACC, 0)); g.addColorStop(1, rgba(ACC, .14));
+      ctx.fillStyle = g; ctx.fillRect(sx - 160, H * .22, 160, H * .5);
+      ctx.strokeStyle = ACC; ctx.shadowColor = ACC; ctx.shadowBlur = 16; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(sx, H * .22); ctx.lineTo(sx, H * .72); ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 1;
+      txt(this.val(sx).toFixed(2), sx + 8, H * .22 + 10, { color: ACC, size: 9 }); }
+
+    if (this.dimP > 0 && this.res) { const r = this.res, e = this.dimP;
+      const a = this.px(r.min), b = this.px(r.max), c = this.px(r.second), yR = ay + 52, yG = ay - 96;
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(a, yR); ctx.lineTo(lerp(a, b, e), yR);
+      ctx.moveTo(a, yR - 5); ctx.lineTo(a, yR + 5); if (e > .98) { ctx.moveTo(b, yR - 5); ctx.lineTo(b, yR + 5); } ctx.stroke();
+      txt('RANGE ' + r.range.toFixed(2), (a + b) / 2, yR + 18, { align: 'center', color: `rgba(242,242,238,${e})`, size: 9 });
+      ctx.strokeStyle = ACC; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(c, yG); ctx.lineTo(lerp(c, b, e), yG);
+      ctx.moveTo(c, yG - 5); ctx.lineTo(c, yG + 5); if (e > .98) { ctx.moveTo(b, yG - 5); ctx.lineTo(b, yG + 5); } ctx.stroke(); ctx.lineWidth = 1;
+      txt('GAP ' + r.gap.toFixed(2), (c + b) / 2, yG - 10, { align: 'center', color: rgba(ACC, e), size: 9 }); }
+
+    for (const n of this.nodes) {
+      const x = n.sx.x, y = this.nodeY(n), f = E.inOut(n.fall);
+      if (n.sus && n.trail.length > 1 && f < .05) { for (let i = 0; i < n.trail.length; i++) { const t = n.trail[i], a = i / n.trail.length;
+        ctx.fillStyle = rgba(n.hot > .1 ? ACC : FG, a * .12); ctx.beginPath(); ctx.arc(t.x, t.y, 6 * a, 0, Math.PI * 2); ctx.fill(); } }
+      ctx.strokeStyle = `rgba(255,255,255,${.12 * (1 - f)})`; ctx.beginPath(); ctx.moveTo(x, y + 8); ctx.lineTo(x, ay); ctx.stroke();
+      if (n.flash > 0) { ctx.strokeStyle = rgba(ACC, n.flash); ctx.beginPath(); ctx.arc(x, y, 8 + (1 - n.flash) * 22, 0, Math.PI * 2); ctx.stroke(); }
+      if (n.sus && n.hot > 0) {
+        ctx.fillStyle = rgba(ACC, .12 * n.hot); ctx.beginPath(); ctx.arc(x, y, 22 + Math.sin(now * 4) * 3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = rgba(ACC, n.hot); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 7 + 8 * n.hot * (1 - f) + 4 * f, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
+        if (f > .5) { const a = (f - .5) * 2; ctx.strokeStyle = rgba(ACC, a); ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x - 5, y + 5); ctx.stroke();
+          txt(n.v.toFixed(2) + ' — EXCLUDED', x + 20, y + 3, { color: rgba(ACC, a), size: 9 }); }
+      }
+      const r = n.sus ? 7 : 6.5;
+      ctx.fillStyle = n.sus ? mix(FG, ACC, n.hot) : FG; ctx.globalAlpha = 1 - f * .85;
+      if (n.sus && n.hot > .1) { ctx.shadowColor = ACC; ctx.shadowBlur = 20 * n.hot; }
+      ctx.beginPath(); ctx.arc(x, y, r * (1 - f * .3), 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      if (n.sus && this.state === 'idle') txt(n.v.toFixed(2), x, y - 20, { align: 'center', color: 'rgba(242,242,238,.7)', size: 9 });
+    }
+    const s = this.sus;
+    if (s && this.state === 'idle' && !this.dragged) { const p = (now * .8) % 1;
+      ctx.strokeStyle = `rgba(242,242,238,${.5 * (1 - p)})`; ctx.beginPath(); ctx.arc(s.sx.x, this.nodeY(s), 10 + p * 18, 0, Math.PI * 2); ctx.stroke();
+      txt('DRAG', s.sx.x, this.nodeY(s) + 36, { align: 'center', size: 8, color: 'rgba(242,242,238,.45)' }); }
+  }
+};
+
+/* ================================================================ SCENE 3 — I-chart */
+const CL = 31.2, MRBAR = 2.18, D2 = 1.128, SIG = MRBAR / D2, UCL = CL + 3 * SIG, LCL = CL - 3 * SIG;
+const S3 = {
+  ui: document.getElementById('ui3'),
+  pts: [], total: 0, frac: 0, iv: .36, pending: CL, red: 0, pulse: 0, ooc: 0, shiftOn: false, shift: new Spring(0, 8, 5), spike: false,
+  bins: new Array(20).fill(0),
+  n: { v: new Num('s3v', 1, 18), ooc: new Num('s3ooc', 0, 30) },
+  vEl: document.getElementById('s3v'),
+  resize() { this.L = W * .07; this.Rr = W > 1000 ? W * .60 : W * .88; this.top = H * .22; this.bot = H * .78; this.dx = (this.Rr - this.L) / 52; },
+  y(v) { return lerp(this.bot, this.top, (v - 21) / 20); },
+  gen() { if (this.spike) { this.spike = false; return (Math.random() < .5 ? UCL + 1 + Math.random() * 1.5 : LCL - 1 - Math.random() * 1.5); }
+    return CL + this.shift.x + gauss() * SIG; },
+  enter() { this.pts = [{ g: 0, v: CL + gauss() * SIG * .5, ooc: false, t: now }]; this.total = 1; this.frac = 0; this.pending = this.gen(); this.ooc = 0; this.n.ooc.set(0); this.red = 0; this.pulse = 0; },
+  isOoc: v => v > UCL || v < LCL,
+  commit() { const v = this.pending, ooc = this.isOoc(v); this.pts.push({ g: this.total, v, ooc, t: now }); this.total++;
+    if (ooc) { this.ooc++; this.n.ooc.set(this.ooc); this.red = 1; this.pulse = 1; this.vEl.classList.add('flash-red'); }
+    if (this.pts.length > 160) this.pts.shift(); this.pending = this.gen(); },
+  update(dt) {
+    this.shift.to = this.shiftOn ? 1.6 * SIG : 0; this.shift.step(dt);
+    this.frac += dt / this.iv; while (this.frac >= 1) { this.frac -= 1; this.commit(); }
+    this.red = Math.max(0, this.red - dt * .55); this.pulse = Math.max(0, this.pulse - dt * 2);
+    const last = this.pts[this.pts.length - 1]; this.headV = lerp(last.v, this.pending, E.soft(this.frac));
+    this.n.v.set(this.headV); this.n.v.tick(dt); this.n.ooc.tick(dt);
+    this.vEl.classList.toggle('flash-red', this.isOoc(this.headV) || this.red > .6);
+    const counts = new Array(20).fill(0); const recent = this.pts.slice(-70); recent.forEach(p => { const b = Math.floor(clamp(p.v, 21, 40.99) - 21); counts[b]++; });
+    const mxc = Math.max(4, ...counts); for (let i = 0; i < 20; i++) this.bins[i] += (counts[i] / mxc - this.bins[i]) * (1 - Math.exp(-6 * dt));
+  },
+  draw() {
+    const { L, Rr, top, bot, dx } = this, cw = Rr - L;
+    const sc = 1 + this.pulse * .006; ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sc, sc); ctx.translate(-W / 2, -H / 2);
+    ctx.fillStyle = 'rgba(255,255,255,.025)'; ctx.fillRect(L, this.y(CL + SIG), cw, this.y(CL - SIG) - this.y(CL + SIG));
+    ctx.fillStyle = 'rgba(255,255,255,.014)'; ctx.fillRect(L, this.y(CL + 2 * SIG), cw, this.y(CL - 2 * SIG) - this.y(CL + 2 * SIG));
+    const off = Math.max(0, (this.total - 1 + this.frac) * dx - cw), X = g => L + g * dx - off;
+    ctx.save(); ctx.beginPath(); ctx.rect(L, top - 40, cw + 2, bot - top + 80); ctx.clip();
+    const g0 = Math.floor(off / dx); for (let g = g0 - (g0 % 8); g < g0 + 70; g += 8) { const x = X(g); if (x < L - 2 || x > Rr) continue;
+      ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.beginPath(); ctx.moveTo(x, top - 20); ctx.lineTo(x, bot + 10); ctx.stroke();
+      txt('#' + String(g).padStart(3, '0'), x + 4, bot + 24, { size: 8, color: '#4a4a47' }); }
+    ctx.restore();
+    for (let v = 22; v <= 40; v += 2) txt(String(v), L - 12, this.y(v) + 3, { align: 'right', size: 8, color: '#4a4a47' });
+    ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.moveTo(L, this.y(CL)); ctx.lineTo(Rr, this.y(CL)); ctx.stroke(); ctx.setLineDash([]);
+    txt('CL 31.2', Rr + 10, this.y(CL) + 3, { size: 9 });
+    for (const [v, lab] of [[UCL, 'UCL'], [LCL, 'LCL']]) { const y = this.y(v), br = .5 + .5 * Math.sin(now * 1.6);
+      ctx.strokeStyle = rgba(ACC, .05 + .03 * br); ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(Rr, y); ctx.stroke();
+      ctx.strokeStyle = rgba(ACC, .12); ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = rgba(ACC, .8); ctx.lineWidth = 1; ctx.stroke();
+      txt(lab + ' ' + v.toFixed(1), Rr + 10, y + 3, { size: 9, color: ACC }); }
+    ctx.save(); ctx.beginPath(); ctx.rect(L - 6, 0, cw + 12, H); ctx.clip();
+    const hx = L + (this.total - 1 + this.frac) * dx - off, hv = this.headV, hooc = this.isOoc(hv);
+    const seq = this.pts.map(p => ({ x: X(p.g), y: this.y(p.v), ooc: p.ooc, t: p.t })); seq.push({ x: hx, y: this.y(hv), ooc: hooc, head: true });
+    const base = mix(FG, ALERT, this.red);
+    ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = base; ctx.beginPath();
+    for (let i = 1; i < seq.length; i++) { const a = seq[i - 1], b = seq[i]; if (b.x < L - dx) continue; if (a.ooc || b.ooc) continue; ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); } ctx.stroke();
+    ctx.strokeStyle = ALERT; ctx.shadowColor = ALERT; ctx.shadowBlur = 14; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 1; i < seq.length; i++) { const a = seq[i - 1], b = seq[i]; if (!(a.ooc || b.ooc)) continue; ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); } ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 1;
+    for (const p of seq) { if (p.head || p.x < L - 4) continue;
+      if (p.ooc) { const age = now - p.t; ctx.fillStyle = ALERT; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+        if (age < 1.2) { const e = E.out(age / 1.2); ctx.strokeStyle = rgba(ALERT, 1 - e); ctx.beginPath(); ctx.arc(p.x, p.y, 4 + e * 36, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.strokeStyle = rgba(ALERT, .5); ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, Math.PI * 2); ctx.stroke(); }
+      else { ctx.fillStyle = 'rgba(242,242,238,.55)'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); ctx.fill(); } }
+    ctx.restore();
+    const hy = this.y(hv), hc = hooc ? ALERT : ACC;
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = rgba(hooc ? ALERT : ACC, .35); ctx.beginPath(); ctx.moveTo(hx + 10, hy); ctx.lineTo(Rr, hy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = hc; ctx.shadowColor = hc; ctx.shadowBlur = 18; ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = rgba(hooc ? ALERT : ACC, .4); ctx.beginPath(); ctx.arc(hx, hy, 9 + Math.sin(now * 6) * 1.5, 0, Math.PI * 2); ctx.stroke();
+    if (W > 1000) { const hx0 = Rr + 70;
+      for (let i = 0; i < 20; i++) { const v0 = 21 + i, y0 = this.y(v0 + 1) + 1.5, hh = this.y(v0) - this.y(v0 + 1) - 3, w = this.bins[i] * 70;
+        const out = v0 + .5 > UCL || v0 + .5 < LCL; ctx.fillStyle = out ? rgba(ALERT, .8) : (Math.abs(v0 + .5 - hv) < .5 ? ACC : 'rgba(242,242,238,.18)');
+        ctx.fillRect(hx0, y0, w, hh); }
+      ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(hx0, top); ctx.lineTo(hx0, bot); ctx.stroke(); }
+    ctx.restore();
+    if (this.pulse > 0) { const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .25, W / 2, H / 2, Math.max(W, H) * .7);
+      g.addColorStop(0, rgba(ALERT, 0)); g.addColorStop(1, rgba(ALERT, .3 * this.pulse)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = rgba(ALERT, .6 * this.pulse); ctx.lineWidth = 2; ctx.strokeRect(10, 10, W - 20, H - 20); ctx.lineWidth = 1; }
+  }
+};
+
+/* ================================================================ stats: Student t (exact via regularized incomplete beta) */
+function lgamma(x){const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+ if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);x-=1;let a=c[0];const t=x+7.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);}
+function betacf(a,b,x){const FP=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FP)d=FP;d=1/d;let h=d;
+ for(let m=1;m<=300;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;h*=d*c;
+ aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FP)d=FP;c=1+aa/c;if(Math.abs(c)<FP)c=FP;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break;}return h;}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+ return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b;}
+function tcdf(t,df){const p=0.5*ibeta(df/(df+t*t),df/2,0.5);return t>0?1-p:p;}
+const _tq={};function tinv(p,df){const k=p+'|'+df;if(_tq[k]!==undefined)return _tq[k];let lo=-60,hi=60;for(let i=0;i<90;i++){const m=(lo+hi)/2;if(tcdf(m,df)<p)lo=m;else hi=m;}return _tq[k]=(lo+hi)/2;}
+const sgn=(v,dp=2)=>(v>=0?'+':'−')+Math.abs(v).toFixed(dp);
+function putter(){const last={};return (id,s,html)=>{if(last[id]===s)return;last[id]=s;const el=document.getElementById(id);if(!el)return;html?el.innerHTML=s:el.textContent=s;};}
+function line(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+
+/* ================================================================ SCENE 4 — TOST EQUIVALENCE */
+const S4 = {
+  ui: document.getElementById('ui4'),
+  delta: .4, sd: 1.8, n: 12, d: 2,
+  dotsO: [], dotsN: [], put: putter(), flash: 0, prevEq: null, s: null,
+  sp: { lb: new Spring(0,140,22), ub: new Spring(0,140,22), m: new Spring(0,140,22), lb95: new Spring(0,140,22), ub95: new Spring(0,140,22), mO: new Spring(100,140,22), mN: new Spring(100,140,22) },
+  ok: new Spring(1, 90, 16),
+  resize() { this.cx = W * .5; this.vs = Math.min(W * .03, 44); this.ds = Math.min(W * .05, 76);
+    this.yO = H * .25; this.yN = H * .34; this.yCI = H * .575; this.y95 = H * .625; this.yAx = H * .68; },
+  vx(v) { return this.cx + (v - 100) * this.vs; },
+  dx(u) { return this.cx + clamp(u, -5.6, 5.6) * this.ds; },
+  resample() { const mk = k => Array.from({ length: 30 }, (_, i) => ({ z: gauss(), jy: (Math.random() - .5) * 14, t0: now + .05 + i * .016 + k * .12, x: null, a: 0 }));
+    this.dotsO = mk(0); this.dotsN = mk(1); },
+  enter() { this.resample(); },
+  stats() { const n = this.n, O = this.dotsO.slice(0, n).map(d => 100 + this.sd * d.z), N = this.dotsN.slice(0, n).map(d => 100 + this.delta + this.sd * d.z);
+    const mean = a => a.reduce((s, x) => s + x, 0) / a.length, vr = (a, m) => a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1);
+    const mO = mean(O), mN = mean(N), sp = Math.sqrt(((n - 1) * vr(O, mO) + (n - 1) * vr(N, mN)) / (2 * n - 2));
+    const se = sp * Math.sqrt(2 / n), df = 2 * n - 2, diff = mN - mO, t90 = tinv(.95, df), t95 = tinv(.975, df);
+    const p = 2 * (1 - tcdf(Math.abs(diff / se), df));
+    return { mO, mN, sp, se, df, diff, t90, t95, p, lb: diff - t90 * se, ub: diff + t90 * se, lb95: diff - t95 * se, ub95: diff + t95 * se }; },
+  update(dt) {
+    if (!this.dotsO.length) this.resample();
+    const s = this.s = this.stats(), S = this.sp;
+    S.lb.to = s.lb; S.ub.to = s.ub; S.m.to = s.diff; S.lb95.to = s.lb95; S.ub95.to = s.ub95; S.mO.to = s.mO; S.mN.to = s.mN;
+    Object.values(S).forEach(x => x.step(dt));
+    const t1 = s.lb > -this.d, t2 = s.ub < this.d, eq = t1 && t2; this.ok.to = eq ? 1 : 0; this.ok.step(dt);
+    if (this.prevEq !== null && eq !== this.prevEq) this.flash = 1; this.prevEq = eq; this.flash = Math.max(0, this.flash - dt * 1.4);
+    const upd = (arr, mu) => arr.forEach((d, i) => { const tx = this.vx(mu + this.sd * d.z); if (!d.x) d.x = new Spring(tx, 110, 15); d.x.to = tx; d.x.step(dt);
+      d.a += ((i < this.n ? 1 : 0) - d.a) * (1 - Math.exp(-8 * dt)); });
+    upd(this.dotsO, 100); upd(this.dotsN, 100 + this.delta);
+    const P = this.put, g = (v, dp = 2) => v.toFixed(dp);
+    P('f4mn', g(s.mN)); P('f4mo', g(s.mO)); P('f4d', sgn(s.diff)); P('f4sp', g(s.sp)); P('f4n', String(this.n)); P('f4se', g(s.se));
+    P('f4df', String(s.df)); P('f4d2', sgn(s.diff)); P('f4t', g(s.t90, 3)); P('f4se2', g(s.se)); P('f4lb', sgn(s.lb)); P('f4ub', sgn(s.ub));
+    P('f4t1', t1 ? `<span class="ok">Test 1 · LB ${sgn(s.lb)} &gt; −d ✓</span>` : `<span class="bad">Test 1 · LB ${sgn(s.lb)} ≤ −d ✗</span>`, true);
+    P('f4t2', t2 ? `<span class="ok">Test 2 · UB ${sgn(s.ub)} &lt; +d ✓</span>` : `<span class="bad">Test 2 · UB ${sgn(s.ub)} ≥ +d ✗</span>`, true);
+    const sig = s.p < .05;
+    P('v4t', sig ? 'Significant difference' : 'No significant difference');
+    P('v4p', `p = ${s.p < .001 ? '<0.001' : s.p.toFixed(3)} · 95% CI ${s.lb95 < 0 && s.ub95 > 0 ? 'includes' : 'excludes'} 0`);
+    P('v4e', eq ? '<span class="ok">Equivalent</span>' : '<span class="bad">Equivalence not shown</span>', true);
+  },
+  draw() {
+    const s = this.s; if (!s) return;
+    const { cx, vs, yO, yN, yCI, y95, yAx, d } = this, S = this.sp, ok = clamp(this.ok.x);
+    const col = mix(ALERT, ACC, ok);
+    // ---- data strips
+    const ya = yN + 30, v0 = 93, v1 = 107;
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.05)'; line(this.vx(v0), yO, this.vx(v1), yO); line(this.vx(v0), yN, this.vx(v1), yN);
+    ctx.strokeStyle = 'rgba(255,255,255,.2)'; line(this.vx(v0), ya, this.vx(v1), ya);
+    for (let v = 94; v <= 106; v++) { const x = this.vx(v); ctx.strokeStyle = v % 2 ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.35)'; line(x, ya, x, ya + (v % 2 ? 4 : 7));
+      if (v % 2 === 0) txt(String(v), x, ya + 19, { align: 'center', size: 8 }); }
+    txt('% LC', this.vx(v1) + 12, ya + 3, { size: 8 });
+    txt('OLD', this.vx(v0) - 14, yO + 3, { align: 'right', size: 9, color: 'rgba(242,242,238,.6)' });
+    txt('NEW', this.vx(v0) - 14, yN + 3, { align: 'right', size: 9, color: ACC });
+    const dots = (arr, y, c) => { for (const p of arr) { if (p.a < .01 || now < p.t0 || !p.x) continue; const q = E.out(clamp((now - p.t0) / .7));
+      ctx.fillStyle = rgba(c, p.a * q * (c === FG ? .75 : 1)); ctx.beginPath(); ctx.arc(p.x.x, y + p.jy * .55 - (1 - q) * 70, 3.2, 0, Math.PI * 2); ctx.fill(); } };
+    dots(this.dotsO, yO, FG); dots(this.dotsN, yN, ACC);
+    const mOx = this.vx(S.mO.x), mNx = this.vx(S.mN.x);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = FG; line(mOx, yO - 16, mOx, yO + 16); ctx.strokeStyle = ACC; line(mNx, yN - 16, mNx, yN + 16); ctx.lineWidth = 1;
+    txt('Ȳ', mOx, yO - 21, { align: 'center', color: FG, size: 11, spacing: '0px' }); txt('Ȳ', mNx, yN + 30, { align: 'center', color: ACC, size: 11, spacing: '0px' });
+    // Δ bracket
+    const ym = (yO + yN) / 2; ctx.strokeStyle = ACC; ctx.lineWidth = 1.5; line(mOx, ym, mNx, ym); line(mOx, ym - 4, mOx, ym + 4); line(mNx, ym - 4, mNx, ym + 4); ctx.lineWidth = 1;
+    txt('Δ ' + sgn(s.diff), Math.max(mOx, mNx) + 10, ym + 3, { color: ACC, size: 10, weight: 500 });
+    // flowing connector Δ → CI center
+    const bx = (mOx + mNx) / 2, ex = this.dx(S.m.x);
+    ctx.setLineDash([2, 6]); ctx.lineDashOffset = -now * 26; ctx.strokeStyle = rgba(ACC, .45);
+    ctx.beginPath(); ctx.moveTo(bx, ym + 6); ctx.bezierCurveTo(bx, (ym + yCI) / 2 + 20, ex, (ym + yCI) / 2 - 10, ex, yCI - 12); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+    // ---- equivalence zone
+    const zl = this.dx(-d), zr = this.dx(d), zt = yCI - 54, zb = yAx;
+    const zg = ctx.createLinearGradient(0, zt, 0, zb); zg.addColorStop(0, rgba(ACC, .02 + .05 * ok)); zg.addColorStop(1, rgba(ACC, .0));
+    ctx.fillStyle = zg; ctx.fillRect(zl, zt, zr - zl, zb - zt);
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(242,242,238,.4)'; line(zl, zt, zl, zb); line(zr, zt, zr, zb); ctx.setLineDash([]);
+    txt('−d', zl, zt - 10, { align: 'center', color: FG, size: 10 }); txt('+d', zr, zt - 10, { align: 'center', color: FG, size: 10 });
+    txt('EQUIVALENCE MARGIN ±' + d.toFixed(1), cx, zt - 10, { align: 'center', size: 8, color: 'rgba(242,242,238,.35)' });
+    // zero + axis
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; line(cx, zt + 8, cx, yAx);
+    ctx.strokeStyle = 'rgba(255,255,255,.25)'; line(this.dx(-5), yAx, this.dx(5), yAx);
+    for (let u = -5; u <= 5; u++) { const x = this.dx(u); ctx.strokeStyle = 'rgba(255,255,255,.3)'; line(x, yAx, x, yAx + 6);
+      txt(u === 0 ? '0' : sgn(u, 0), x, yAx + 19, { align: 'center', size: 8 }); }
+    txt('Δ = μN − μO', this.dx(5) + 14, yAx + 3, { size: 8 });
+    // ---- 95% CI (difference test)
+    const a95 = this.dx(S.lb95.x), b95 = this.dx(S.ub95.x);
+    ctx.strokeStyle = 'rgba(242,242,238,.45)'; line(a95, y95, b95, y95); line(a95, y95 - 5, a95, y95 + 5); line(b95, y95 - 5, b95, y95 + 5);
+    txt('95% CI · t-test', a95 - 10, y95 + 3, { align: 'right', size: 8, color: 'rgba(242,242,238,.5)' });
+    if (S.lb95.x < 0 && S.ub95.x > 0) { const pp = (now * .9) % 1; ctx.fillStyle = FG; ctx.beginPath(); ctx.arc(cx, y95, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = `rgba(242,242,238,${.5 * (1 - pp)})`; ctx.beginPath(); ctx.arc(cx, y95, 3 + pp * 10, 0, Math.PI * 2); ctx.stroke(); }
+    // ---- 90% CI (TOST)
+    const a = this.dx(S.lb.x), b = this.dx(S.ub.x), m = this.dx(S.m.x);
+    ctx.lineCap = 'round'; ctx.lineWidth = 3;
+    const seg = (x1, x2, c) => { if (x2 <= x1) return; ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 14; line(x1, yCI, x2, yCI); ctx.shadowBlur = 0; };
+    seg(Math.max(a, zl), Math.min(b, zr), ACC); seg(a, Math.min(b, zl), ALERT); seg(Math.max(a, zr), b, ALERT);
+    ctx.lineWidth = 2; ctx.strokeStyle = a > zl ? ACC : ALERT; line(a, yCI - 9, a, yCI + 9); ctx.strokeStyle = b < zr ? ACC : ALERT; line(b, yCI - 9, b, yCI + 9);
+    ctx.lineWidth = 1; ctx.lineCap = 'butt';
+    ctx.fillStyle = FG; ctx.beginPath(); ctx.arc(m, yCI, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(m, yCI, 8 + Math.sin(now * 4) * 1.2, 0, Math.PI * 2); ctx.stroke();
+    txt('90% CI · TOST', a - 12, yCI + 3, { align: 'right', size: 9, color: col });
+    txt('LB ' + sgn(S.lb.x), a, yCI - 15, { align: 'center', size: 8, color: a > zl ? ACC : ALERT });
+    txt('UB ' + sgn(S.ub.x), b, yCI - 15, { align: 'center', size: 8, color: b < zr ? ACC : ALERT });
+    if (this.flash > 0) { const e = E.out(1 - this.flash); ctx.strokeStyle = rgba(this.prevEq ? ACC : ALERT, this.flash * .8);
+      ctx.beginPath(); ctx.ellipse(m, yCI, 10 + e * 160, 4 + e * 26, 0, 0, Math.PI * 2); ctx.stroke(); }
+    // TOST LEDs on margin lines
+    const led = (x, on, lab, al) => { const y = zt + 14; if (on) { ctx.fillStyle = ACC; ctx.shadowColor = ACC; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }
+      else { ctx.strokeStyle = ALERT; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.stroke(); }
+      txt(lab, x + (al === 'left' ? 10 : -10), y + 3, { align: al, size: 8, color: on ? ACC : ALERT }); };
+    led(zl, S.lb.x > -d, 'TEST 1 · LB > −d', 'left'); led(zr, S.ub.x < d, 'TEST 2 · UB < +d', 'right');
+  }
+};
+
+/* ================================================================ SCENE 5 — ROUNDING */
+const S5 = {
+  ui: document.getElementById('ui5'),
+  Astd: 1272803, Wstd: 50.12, Ws: 50.04, P: .99231, As: 1254230, k: 2,
+  runT: -99, tailT: -99, flash: 0, prevConf: null, put: putter(), c: null,
+  xA: new Spring(0, 120, 18), xB: new Spring(0, 120, 18), xAe: new Spring(0, 120, 18), xBe: new Spring(0, 120, 18),
+  resize() { this.x0 = W * .30; this.x1 = W * .715; this.yA = H * .32; this.yB = H * .52; this.yL = H * .77; this.cw = (this.x1 - this.x0) / 5;
+    if (this.c) { this.xA.snap(this.lx(this.c.repA)); this.xB.snap(this.lx(this.c.repB)); this.xAe.snap(this.lx(this.c.prodA)); this.xBe.snap(this.lx(this.c.exact)); } },
+  lx(v) { return this.x0 + clamp((v - 97.5) / 1.0, -.03, 1.03) * (this.x1 - this.x0); },
+  enter() { this.run(); },
+  run() { this.runT = now; this.tailT = now + .15; },
+  rk(x, k) { const f = 10 ** k; return Math.round(x * f + 1e-9) / f; },
+  calc() { const r1 = this.As / this.Astd, r2 = this.Wstd / this.Ws, P = this.P, k = this.k;
+    const exact = r1 * r2 * P * 100, repB = this.rk(exact, 1);
+    const a1 = this.rk(r1, k), a2 = this.rk(r2, k), a3 = this.rk(P, k), prodA = this.rk(a1 * a2 * a3 * 100, k), repA = this.rk(prodA, 1);
+    return { r1, r2, P, k, exact, repB, a1, a2, a3, prodA, repA, passA: repA >= 98 - 1e-9, passB: repB >= 98 - 1e-9 }; },
+  update(dt) {
+    const c = this.c = this.calc();
+    this.xA.to = this.lx(c.repA); this.xB.to = this.lx(c.repB); this.xAe.to = this.lx(c.prodA); this.xBe.to = this.lx(c.exact);
+    [this.xA, this.xB, this.xAe, this.xBe].forEach(s => s.step(dt));
+    const conf = c.passA !== c.passB; if (this.prevConf === false && conf) this.flash = 1; this.prevConf = conf; this.flash = Math.max(0, this.flash - dt * 1.8);
+    const P = this.put, k = c.k, cls = p => p ? 'ok' : 'bad', pv = p => p ? 'PASS' : 'OOS';
+    P('f5k', String(k));
+    P('f5a', `${c.a1.toFixed(k)} × ${c.a2.toFixed(k)} × ${c.a3.toFixed(k)} × 100<br>= ${c.prodA.toFixed(k)} → <em class="${cls(c.passA)}">${c.repA.toFixed(1)} %</em>`, true);
+    P('f5b', `${c.r1.toFixed(6)} × ${c.r2.toFixed(6)} × ${c.P.toFixed(5)} × 100<br>= ${c.exact.toFixed(4)} → <em class="${cls(c.passB)}">${c.repB.toFixed(1)} %</em>`, true);
+    P('f5raw', `A<sub>s</sub> ${Math.round(this.As).toLocaleString('en-US')} · A<sub>std</sub> 1,272,803 · W<sub>std</sub> 50.12 mg · W<sub>s</sub> 50.04 mg · P 99.231 %`, true);
+    P('v5a', `<span class="${cls(c.passA)}">${c.repA.toFixed(1)} % · ${pv(c.passA)}</span>`, true);
+    P('v5b', `<span class="${cls(c.passB)}">${c.repB.toFixed(1)} % · ${pv(c.passB)}</span>`, true);
+    P('v5s', conf ? `<span class="bad">${c.passA ? 'False PASS' : 'False OOS'}</span>` : `<span style="color:#cfcfca">Paths agree</span>`, true);
+    P('v5e', `${sgn(c.prodA - c.exact, 3)} %`);
+  },
+  draw() {
+    const c = this.c; if (!c) return;
+    const { x0, x1, yA, yB, yL, cw } = this, k = c.k;
+    const runP = clamp((now - this.runT) / 1.6), px = lerp(x0, x1, E.inOut(runP));
+    const names = ['As / Astd', 'Wstd / Ws', 'P  purity', '× 100', 'REPORTED'];
+    const ops = ['×', '×', '=', '→'];
+    const fall = E.out(clamp((now - this.tailT) / .9));
+    const lanes = [
+      { y: yA, title: `A · ROUND EVERY STEP  (k = ${k})`, tc: 'rgba(242,242,238,.6)', vals: [c.a1.toFixed(k), c.a2.toFixed(k), c.a3.toFixed(k), c.prodA.toFixed(k)],
+        exact: [c.r1.toFixed(6), c.r2.toFixed(6), c.P.toFixed(5), c.exact.toFixed(4)], rep: c.repA, pass: c.passA, tail: true },
+      { y: yB, title: 'B · FULL PRECISION → ROUND ONCE', tc: ACC, vals: [c.r1.toFixed(6), c.r2.toFixed(6), c.P.toFixed(5), c.exact.toFixed(4)], rep: c.repB, pass: c.passB, tail: false }];
+    lanes.forEach(L => {
+      txt(L.title, x0 + 8, L.y - 44, { size: 9, color: L.tc });
+      for (let i = 0; i < 5; i++) {
+        const lx = x0 + i * cw + 6, w = cw - 12, h = 58, top = L.y - 30, mid = lx + w / 2;
+        const glow = runP > 0 && runP < 1 ? clamp(1 - Math.abs(px - mid) / 110) : 0;
+        ctx.fillStyle = `rgba(255,255,255,${.028 + .07 * glow})`; ctx.fillRect(lx, top, w, h);
+        if (glow > 0) { ctx.fillStyle = rgba(ACC, .5 * glow); ctx.fillRect(lx, top + h - 2, w, 2); }
+        txt(names[i], lx + 10, top + 15, { size: 8 });
+        if (i < 4) {
+          const v = L.vals[i]; ctx.font = `500 15px ${MONO}`; if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+          txt(v, lx + 10, top + 41, { size: 15, color: FG, weight: 500, spacing: '0px' });
+          if (L.tail) { const ex = L.exact[i], dp = ex.indexOf('.'), tail = ex.slice(dp + 1 + k);
+            if (tail.length) { ctx.font = `500 15px ${MONO}`; const wv = ctx.measureText(v).width, tx = lx + 10 + wv + 2, ty = top + 41 + fall * 10;
+              txt(tail, tx, ty, { size: 12, color: rgba(ALERT, .75 - .5 * fall), spacing: '0px' });
+              ctx.font = `400 12px ${MONO}`; const tw = ctx.measureText(tail).width; ctx.strokeStyle = rgba(ALERT, .6 - .35 * fall); line(tx, ty - 4, tx + tw, ty - 4); } }
+        } else {
+          const cc = L.pass ? ACC : ALERT;
+          txt(L.rep.toFixed(1) + ' %', lx + 10, top + 44, { size: 21, color: cc, weight: 600, spacing: '0px' });
+          txt(L.pass ? 'PASS' : 'OOS', lx + w - 10, top + 15, { align: 'right', size: 8, color: cc });
+          ctx.strokeStyle = rgba(cc, .5); ctx.strokeRect(lx + .5, top + .5, w - 1, h - 1);
+        }
+        if (i < 4) txt(ops[i], lx + w + 6, L.y + 4, { align: 'center', size: 13, color: 'rgba(242,242,238,.35)', spacing: '0px' });
+      }
+      if (runP > 0 && runP < 1) { const g = ctx.createLinearGradient(px - 120, 0, px, 0); g.addColorStop(0, rgba(ACC, 0)); g.addColorStop(1, rgba(ACC, .9));
+        ctx.strokeStyle = g; ctx.lineWidth = 2; line(px - 120, L.y + 36, px, L.y + 36); ctx.lineWidth = 1;
+        ctx.fillStyle = ACC; ctx.shadowColor = ACC; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(px, L.y + 36, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }
+    });
+    // ---- number line
+    const sx = this.lx(98.0);
+    ctx.fillStyle = 'rgba(255,59,48,.05)'; ctx.fillRect(this.lx(97.5), yL - 70, sx - this.lx(97.5), 70);
+    ctx.fillStyle = 'rgba(47,107,255,.045)'; ctx.fillRect(sx, yL - 70, this.lx(98.5) - sx, 70);
+    txt('OOS', this.lx(97.6), yL - 56, { size: 9, color: 'rgba(255,59,48,.55)' });
+    txt('PASS', this.lx(98.4), yL - 56, { align: 'right', size: 9, color: rgba(ACC, .7) });
+    ctx.strokeStyle = 'rgba(255,255,255,.25)'; line(this.lx(97.5), yL, this.lx(98.5), yL);
+    for (let i = 0; i <= 20; i++) { const v = 97.5 + i * .05, x = this.lx(v), big = i % 2 === 0; ctx.strokeStyle = big ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.12)';
+      line(x, yL, x, yL + (big ? 7 : 4)); if (big) txt(v.toFixed(1), x, yL + 20, { align: 'center', size: 8 }); }
+    ctx.strokeStyle = ALERT; ctx.lineWidth = 1.5; line(sx, yL - 84, sx, yL + 8); ctx.lineWidth = 1;
+    txt('SPEC ≥ 98.0', sx + 8, yL - 76, { size: 9, color: ALERT, weight: 500 });
+    // markers drop from REPORTED cells
+    const q = E.inOut(clamp((now - this.runT - 1.5) / .8)); if (q <= 0) return;
+    const fromX = x0 + 4 * cw + cw / 2;
+    const mk = (spr, sprE, laneY, pass, hollow, label, lblY) => {
+      const tx = spr.x, ty = yL, x = lerp(fromX, tx, q), y = lerp(laneY + 30, ty, q) - Math.sin(q * Math.PI) * 40, cc = pass ? ACC : ALERT;
+      if (q >= 1) { ctx.strokeStyle = rgba(cc, .5); line(sprE.x, yL - 10, sprE.x, yL + 10); }
+      if (hollow) { ctx.strokeStyle = cc; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; }
+      else { ctx.fillStyle = cc; ctx.shadowColor = cc; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }
+      if (q >= 1) txt(label, x, lblY, { align: 'center', size: 9, color: cc, weight: 500 });
+    };
+    mk(this.xA, this.xAe, yA, c.passA, true, `A  ${c.prodA.toFixed(k)} → ${c.repA.toFixed(1)}`, yL - 20);
+    mk(this.xB, this.xBe, yB, c.passB, false, `B  ${c.exact.toFixed(3)} → ${c.repB.toFixed(1)}`, yL + 38);
+    if (q >= 1 && c.passA !== c.passB) { const xa = this.xA.x, xb = this.xB.x, top = yL - 46;
+      ctx.setLineDash([3, 4]); ctx.lineDashOffset = -now * 20; ctx.strokeStyle = rgba(ALERT, .8);
+      ctx.beginPath(); ctx.moveTo(xa, yL - 8); ctx.quadraticCurveTo((xa + xb) / 2, top - 20, xb, yL - 8); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      txt(c.passA ? 'FALSE PASS' : 'FALSE OOS', (xa + xb) / 2, top - 14, { align: 'center', size: 9, color: ALERT, weight: 600 }); }
+    if (this.flash > 0) { const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .25, W / 2, H / 2, Math.max(W, H) * .7);
+      g.addColorStop(0, rgba(ALERT, 0)); g.addColorStop(1, rgba(ALERT, .22 * this.flash)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  }
+};
+
+/* ================================================================ scene manager */
+const scenes = [S1, S2, S3, S4, S5];
+let cur = 0, next = null, tStart = 0, active = S1; const TD = 1.25;
+const idxEl = document.getElementById('idx'), navBtns = [...document.querySelectorAll('#nav button')];
+function go(i) {
+  if (i < 0 || i > 4 || i === cur || next !== null) return;
+  next = i; tStart = now; scenes[cur].ui.classList.remove('on'); scenes[i].ui.classList.add('on');
+  scenes[i].enter && scenes[i].enter(); scenes[i].resize();
+  navBtns.forEach((b, k) => b.classList.toggle('on', k === i));
+  idxEl.classList.remove('roll'); void idxEl.offsetWidth; idxEl.classList.add('roll');
+  setTimeout(() => idxEl.textContent = '0' + (i + 1), 420);
+}
+navBtns.forEach(b => b.addEventListener('click', () => go(+b.dataset.s)));
+
+function frame(ts) {
+  const t = ts / 1000, dt = Math.min(1 / 30, t - now || 1 / 60); now = t;
+  runTweens();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.drawImage(bgC, 0, 0, W, H);
+  if (next !== null) {
+    const p = clamp((now - tStart) / TD), e = E.inOut(p), fwd = next > cur, wx = fwd ? W * (1 - e) : W * e;
+    const A = scenes[cur], B = scenes[next]; active = null;
+    A.update(dt); B.update(dt);
+    ctx.save(); ctx.beginPath(); fwd ? ctx.rect(0, 0, wx, H) : ctx.rect(wx, 0, W - wx, H); ctx.clip();
+    ctx.translate((fwd ? -1 : 1) * 120 * e, 0); ctx.globalAlpha = 1 - e * .6; A.draw(); ctx.restore();
+    ctx.save(); ctx.beginPath(); fwd ? ctx.rect(wx, 0, W - wx, H) : ctx.rect(0, 0, wx, H); ctx.clip();
+    ctx.translate((fwd ? 1 : -1) * 120 * (1 - e), 0); ctx.globalAlpha = .4 + e * .6; B.draw(); ctx.restore(); ctx.globalAlpha = 1;
+    const band = ctx.createLinearGradient(wx - (fwd ? 0 : 80), 0, wx + (fwd ? 80 : 0), 0);
+    band.addColorStop(fwd ? 0 : 1, rgba(ACC, .25 * Math.sin(p * Math.PI))); band.addColorStop(fwd ? 1 : 0, rgba(ACC, 0));
+    ctx.fillStyle = band; ctx.fillRect(fwd ? wx : wx - 80, 0, 80, H);
+    ctx.strokeStyle = ACC; ctx.shadowColor = ACC; ctx.shadowBlur = 20; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(wx, 0); ctx.lineTo(wx, H); ctx.stroke(); ctx.shadowBlur = 0; ctx.lineWidth = 1;
+    txt('0' + (next + 1), wx + (fwd ? 12 : -12), H / 2, { align: fwd ? 'left' : 'right', color: ACC, size: 10 });
+    if (p >= 1) { cur = next; next = null; }
+  } else { active = scenes[cur]; active.update(dt); active.draw(); }
+  vignette();
+  fpsTick(dt);
+  requestAnimationFrame(frame);
+}
+let fpsAcc = 0, fpsN = 0; const fpsEl = document.getElementById('fps');
+function fpsTick(dt) { fpsAcc += dt; fpsN++; if (fpsAcc > .5) { fpsEl.textContent = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; } }
+
+function resize() { DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cvs.width = W * DPR; cvs.height = H * DPR; buildBg(); scenes.forEach(s => s.resize()); }
+window.addEventListener('resize', resize);
+
+/* ================================================================ input */
+const mxv = document.getElementById('mxv'), myv = document.getElementById('myv');
+cvs.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = true;
+  mxv.textContent = String(Math.round(e.clientX)).padStart(4, '0'); myv.textContent = String(Math.round(e.clientY)).padStart(4, '0');
+  if (active) { active.move && active.move(e.clientX, e.clientY); cvs.style.cursor = active.cursor ? active.cursor(e.clientX, e.clientY) : 'default'; } });
+cvs.addEventListener('pointerleave', () => mouse.in = false);
+cvs.addEventListener('pointerdown', e => { cvs.setPointerCapture(e.pointerId); if (active && active.down) active.down(e.clientX, e.clientY); });
+cvs.addEventListener('pointerup', () => { if (active && active.up) active.up(); });
+let wheelLock = 0;
+window.addEventListener('wheel', e => { if (now < wheelLock || Math.abs(e.deltaY) < 30) return; wheelLock = now + 1.4; go(cur + (e.deltaY > 0 ? 1 : -1)); }, { passive: true });
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(cur + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(cur - 1);
+  else if (['1', '2', '3', '4', '5'].includes(e.key)) go(+e.key - 1);
+  else if (e.code === 'Space') { e.preventDefault(); if (next !== null) return;
+    if (cur === 0) document.getElementById('b-auto').click(); else if (cur === 1) S2.toggle(); else if (cur === 2) S3.spike = true; }
+});
+
+knob('k-bias', -8, 8, 0, v => S1.bias = v);
+knob('k-spread', .2, 5, 1.6, v => S1.spread = v);
+knob('k4d', -3.0, 3.0, 0.4, v => S4.delta = v);
+knob('k4s', 0.5, 4.0, 1.8, v => S4.sd = v);
+knob('k4n', 4, 30, 12, v => S4.n = Math.round(v));
+knob('k5a', 1245000, 1265000, 1254230, v => { S5.As = v; S5.run(); });
+knob('k5k', 2, 4, 2, v => { S5.k = Math.round(v); S5.run(); });
+
+document.getElementById('b4new').addEventListener('click', () => { S4.resample(); });
+document.getElementById('b4noisy').addEventListener('click', () => { 
+  const kd = document.getElementById('k4d'), ks = document.getElementById('k4s'), kn = document.getElementById('k4n');
+  S4.delta = 0.2; S4.sd = 2.8; S4.n = 6; S4.resample();
+});
+document.getElementById('b4prec').addEventListener('click', () => { 
+  S4.delta = 0.3; S4.sd = 1.0; S4.n = 20; S4.resample();
+});
+document.getElementById('b5run').addEventListener('click', () => S5.run());
+
+document.getElementById('b-auto').addEventListener('click', e => { S1.auto = !S1.auto; e.currentTarget.classList.toggle('on', S1.auto); });
+document.getElementById('b-clear').addEventListener('click', e => { S1.clear(); const b = e.currentTarget; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 300); });
+document.getElementById('b-test').addEventListener('click', () => S2.toggle());
+document.getElementById('b-shift').addEventListener('click', e => { S3.shiftOn = !S3.shiftOn; e.currentTarget.classList.toggle('on', S3.shiftOn); });
+document.getElementById('b-spike').addEventListener('click', e => { S3.spike = true; const b = e.currentTarget; b.classList.add('alert'); setTimeout(() => b.classList.remove('alert'), 400); });
+
+/* ================================================================ boot */
+resize(); S2.enter(); S3.enter(); S4.enter(); S5.enter(); S2.resize();
+requestAnimationFrame(t => { now = t / 1000; requestAnimationFrame(frame); });
+
+const deep = /^#([1-5])$/.exec(location.hash);
+if (deep) { document.getElementById('intro').style.display = 'none'; const i = +deep[1] - 1; if (i) { tStart = -99; go(i); } }
+else setTimeout(() => { document.getElementById('intro').classList.add('out'); }, 1650);
+
+setTimeout(() => { for (let i = 0; i < 6; i++) setTimeout(() => S1.drop(S1.cx + gauss() * S1.R * .12 + S1.R * .05, S1.cy + gauss() * S1.R * .12), i * 140); }, 2300);
+})();
+</script>
+</body>
+</html>

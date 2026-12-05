@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USP &lt;1033&gt; Biological Assay Validation: บทเรียนอินเทอร์แอกทีฟ (ภาษาไทย)</title>
+<script>window.__errs = []; window.addEventListener("error", e => window.__errs.push(String(e.message) + " @" + e.lineno));</script>
+<style>
+/* Tokens from DESIGN.md "Potency Ledger" (scoped to .app, not :root) */
+.app{
+  --paper:#FAF9F6;--card:#FFFFFF;--band:#F0EEE9;--hair:#E0DDD5;
+  --ink:#16222F;--body:#2E3A46;--muted:#5F6B78;
+  --std:#1B5E8A;--test:#A8620A;--pass:#2A7B6F;--fail:#C44536;--caution:#9A6B00;
+  --cover:#16222F;--oncover:#F4F1EA;
+  --ease:cubic-bezier(0.22,1,0.36,1);
+  --mono:Consolas,"Cascadia Mono","Leelawadee UI",monospace;
+  --sans:"Leelawadee UI","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+  --serif:Georgia,"Leelawadee UI",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#FAF9F6}
+.app{background:var(--paper);color:var(--body);font-family:var(--sans);font-size:15.5px;line-height:1.72;min-height:100vh}
+.app h1,.app h2,.app h3{color:var(--ink);margin:0}
+.app h2{font-size:1.45rem;font-weight:700;line-height:1.35;margin:4px 0 14px}
+.app h3{font-size:1.05rem;font-weight:700;line-height:1.4}
+.app p{margin:0 0 12px}
+.app a{color:var(--std)}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--std)}
+.muted{color:var(--muted)}
+.small{font-size:13.5px;line-height:1.65}
+/* layout */
+.shell{display:grid;grid-template-columns:268px 1fr;min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--hair);padding:22px 16px;background:var(--paper)}
+.rail .brand{font-family:var(--serif);font-size:20px;color:var(--ink);line-height:1.25;margin-bottom:4px}
+.langbar{display:inline-flex;border:1px solid var(--hair);border-radius:6px;overflow:hidden;margin:10px 0 6px;background:#fff}
+.langbar a,.langbar span{font-size:12px;font-weight:600;padding:4px 10px;text-decoration:none;color:var(--muted)}
+.langbar .cur{background:var(--ink);color:#fff}
+.rail nav{margin-top:14px;display:flex;flex-direction:column;gap:2px}
+.rail nav a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;color:var(--body);text-decoration:none;font-size:13.5px;line-height:1.35}
+.rail nav a:hover{background:var(--band)}
+.rail nav a.active{background:var(--ink);color:#fff}
+.rail nav a .dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--hair);flex:none;display:grid;place-items:center;font-size:11px;font-family:var(--mono)}
+.rail nav a.done .dot{background:var(--pass);border-color:var(--pass);color:#fff}
+.rail nav a.active .dot{border-color:#fff}
+.progress{height:4px;background:var(--band);border-radius:2px;margin-top:10px;overflow:hidden}
+.progress>i{display:block;height:100%;width:0;background:var(--pass);transition:width .6s var(--ease)}
+.rail .tools{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+main{min-width:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 32px}
+section.module{padding:54px 0 24px;border-bottom:1px solid var(--hair)}
+.lead{font-size:16.5px;color:var(--body)}
+/* hero */
+.hero{background:var(--cover);color:var(--oncover);padding:52px 0 40px}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:2.35rem;line-height:1.25;color:var(--oncover)}
+.hero .kicker{color:#9CC3E0}
+.hero p{color:#D9D4C9;max-width:640px}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center}
+.hero svg text{fill:#B9B3A7;font-family:var(--mono);font-size:11px}
+.hero .readout{font-family:var(--mono);font-size:14px;color:var(--oncover)}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hero .chip{border:1px solid #3A4A5C;border-radius:999px;padding:4px 12px;font-size:13px;color:#D9D4C9}
+/* panels */
+.panel{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:22px;margin:18px 0}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.src{font-family:var(--mono);font-size:12px;background:var(--band);color:var(--muted);padding:2px 8px;border-radius:4px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid2>*,.grid3>*,.hero-grid>*,.panel,.wrap{min-width:0}
+.ctrl{display:grid;grid-template-columns:165px 1fr 90px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.ctrl input[type=range]{width:100%;accent-color:var(--ink)}
+.ctrl output{font-family:var(--mono);text-align:right;color:var(--ink)}
+.btn{font:inherit;font-size:14px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:4px;padding:7px 14px;cursor:pointer}
+.btn.sec{background:var(--band);border-color:var(--hair);color:var(--ink)}
+.btn:hover{filter:brightness(1.12)}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--std);outline-offset:2px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+select,input[type=number]{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--hair);border-radius:4px;background:#fff;color:var(--ink)}
+input[type=number]{font-family:var(--mono);width:96px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{background:var(--band);color:var(--ink);font-weight:600;text-align:left;padding:7px 9px;border-bottom:1px solid var(--hair)}
+table.t td{padding:6px 9px;border-bottom:1px solid var(--hair)}
+table.t td.n,table.t th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+table.t tr.sel td{background:#EEF4F9}
+.verdict{display:inline-flex;align-items:center;gap:6px;border-radius:4px;padding:3px 10px;font-size:13px;font-weight:600;color:#fff}
+.verdict.pass{background:var(--pass)}.verdict.fail{background:var(--fail)}.verdict.caution{background:var(--caution)}.verdict.neutral{background:var(--muted)}
+.formula{font-family:var(--mono);background:var(--band);border-radius:6px;padding:10px 12px;font-size:14px;color:var(--ink);overflow-x:auto;white-space:normal;overflow-wrap:break-word;line-height:1.65}
+.formula .sub{color:var(--muted)}
+.stat{border:1px solid var(--hair);border-radius:8px;padding:12px}
+.stat .v{font-family:var(--mono);font-size:22px;color:var(--ink)}
+.stat .l{font-size:12px;color:var(--muted);letter-spacing:.03em}
+.callout{border-left:3px solid var(--std);background:#F3F7FA;padding:11px 14px;border-radius:0 6px 6px 0;margin:12px 0;font-size:14px;line-height:1.68}
+.callout.warn{border-color:var(--caution);background:#FBF6EA}
+.diag-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--band);font-size:13.5px}
+/* formula decoder & lab example box */
+.decode{border:1px solid var(--hair);background:#FCFBF8;border-radius:10px;padding:16px 18px;margin:14px 0}
+.decode h4{margin:0 0 8px;font-size:14.5px;font-weight:700;color:var(--ink)}
+.decode ul{margin:6px 0 10px;padding-left:20px}
+.decode li{margin:4px 0;font-size:14px}
+.decode .ex{border-top:1px solid var(--hair);margin-top:10px;padding-top:10px;font-size:14px}
+.decode .ex b.tag{display:inline-block;background:var(--ink);color:#fff;font-size:12px;padding:1px 7px;border-radius:4px;margin-right:6px;font-weight:600}
+.sym{font-family:var(--mono);background:var(--band);color:var(--ink);padding:1px 5px;border-radius:3px;font-size:13px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+svg{display:block;width:100%;height:auto;max-width:100%}
+svg .axis line,svg .axis path{stroke:#B9B3A7}
+svg .axis text{fill:var(--muted);font-family:var(--mono);font-size:11px}
+svg .grid line{stroke:#EEEAE2}
+/* vocabulary cards */
+.vcard{border:1px solid var(--hair);border-radius:10px;padding:14px;background:#fff;cursor:pointer;transition:border-color .3s,transform .4s var(--ease)}
+.vcard:hover{border-color:var(--std);transform:translateY(-2px)}
+.vcard .def{max-height:0;overflow:hidden;opacity:0;transition:max-height .5s var(--ease),opacity .4s;font-size:14px}
+.vcard.open .def{max-height:320px;opacity:1;margin-top:8px}
+.vcard .tag{font-size:12.5px;color:var(--muted)}
+/* classify game */
+.chipbank{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{border:1px solid var(--hair);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;cursor:pointer}
+.pchip.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.pchip.ok{background:var(--pass);color:#fff;border-color:var(--pass)}
+.pchip.no{background:var(--fail);color:#fff;border-color:var(--fail)}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.bin{border:1.5px dashed var(--hair);border-radius:10px;padding:10px;min-height:110px;cursor:pointer}
+.bin h4{margin:0 0 8px;font-size:13.5px;color:var(--ink)}
+.bin .placed{display:flex;flex-wrap:wrap;gap:6px}
+.feedback{font-size:14px;margin-top:10px;min-height:22px}
+/* checklist */
+.check{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.check input{margin-top:5px;accent-color:var(--pass)}
+/* quiz */
+.q{border:1px solid var(--hair);border-radius:10px;padding:16px;margin:12px 0;background:#fff}
+.q .qt{font-weight:700;color:var(--ink);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:14px;border:1px solid var(--hair);background:#fff;border-radius:6px;padding:8px 12px;margin:6px 0;cursor:pointer;color:var(--body)}
+.opt:hover{border-color:var(--std)}
+.opt.right{border-color:var(--pass);background:#EAF4F1}
+.opt.wrong{border-color:var(--fail);background:#FBEDEB}
+.q .exp{display:none;font-size:14px;margin-top:8px;padding:9px 12px;background:var(--band);border-radius:6px}
+.q.answered .exp{display:block}
+/* steps */
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.steps button{font:inherit;font-size:13px;border:1px solid var(--hair);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--body)}
+.steps button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stepview{display:none}.stepview.on{display:block;animation:fadeUp .6s var(--ease)}
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.draw{stroke-dasharray:var(--len,1000);stroke-dashoffset:var(--len,1000);transition:stroke-dashoffset 1.6s var(--ease)}
+.in .draw,.draw.in{stroke-dashoffset:0}
+.app.nomotion *{animation:none!important;transition:none!important}
+.app.nomotion .reveal{opacity:1;transform:none}
+.app.nomotion .draw{stroke-dashoffset:0}
+@media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none}.draw{stroke-dashoffset:0}}
+/* heat cells */
+td.heat,th.heat{font-family:var(--mono);text-align:center}
+/* footer */
+footer{padding:36px 0 60px;font-size:13px;color:var(--muted)}
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{position:sticky;top:0;height:auto;z-index:5;border-right:0;border-bottom:1px solid var(--hair);padding:10px 14px}
+  .rail nav{flex-direction:row;overflow-x:auto;margin-top:8px}
+  .rail nav a span.lbl{display:none}
+  .rail .tools,.rail .sub{display:none}
+  .hero h1{font-size:1.85rem}
+  .hero-grid,.grid2,.grid3,.bins{grid-template-columns:minmax(0,1fr)}
+  .wrap{padding:0 16px}
+  .ctrl{grid-template-columns:125px 1fr 78px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<div class="shell">
+<aside class="rail">
+  <div class="brand">USP &lt;1033&gt;</div>
+  <div class="langbar" aria-label="เลือกภาษา"><a href="usp1033_en.html">EN</a><span class="cur">ไทย</span></div>
+  <div class="small muted sub">Biological Assay Validation ฉบับภาษาไทย อ้างอิงจากบททางการ พร้อมคำอธิบายสูตรและตัวอย่างใช้งานจริงในห้องแล็บ QC</div>
+  <div class="progress" aria-label="ความคืบหน้าบทเรียน"><i id="progBar"></i></div>
+  <div class="small muted sub" id="progTxt" style="margin-top:4px">เรียนไปแล้ว 0 จาก 10 บท</div>
+  <nav id="nav"></nav>
+  <div class="tools">
+    <button class="btn sec" id="motionBtn" type="button">หยุดแอนิเมชัน</button>
+    <button class="btn sec" id="resetBtn" type="button">รีเซ็ตความคืบหน้า</button>
+  </div>
+</aside>
+<main>
+
+<!-- HERO -->
+<header class="hero" id="m0">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kicker">USP-NF General Chapter &lt;1033&gt;</div>
+      <h1 style="margin:10px 0 16px">เข้าใจ Biological Assay Validation ทีละกราฟ ทีละสูตร</h1>
+      <p>Relative potency bioassay คือการเปรียบเทียบ dose-response curve ของตัวอย่าง Test กับ Reference Standard หากกราฟทั้งสองขนานกัน (parallel) ระยะห่างแนวนอนบนแกน log dose จะแปลงเป็นค่า Relative Potency ได้โดยตรง เป้าหมายของ Validation คือพิสูจน์ว่าเราวัดค่านี้ได้แม่นยำ (Relative Accuracy) และเที่ยงตรง (Intermediate Precision) ในช่วงความแรงที่กำหนด</p>
+      <p>บทเรียน 10 บทนี้เรียงตามเนื้อหาใน USP &lt;1033&gt; ทุกสูตรมีการถอดรหัสความหมายของตัวแปรพร้อมตัวอย่างใช้งานจริงในแล็บ QC และเครื่องคำนวณทุกตัวใช้ข้อมูลจริงจาก USP Table 4</p>
+      <div class="chips">
+        <span class="chip">Relative accuracy</span><span class="chip">Specificity</span><span class="chip">Intermediate precision</span><span class="chip">Range</span><span class="chip">Equivalence test</span><span class="chip">Cpm</span>
+      </div>
+      <div class="btnrow" style="margin-top:22px"><a class="btn" href="#m1" style="text-decoration:none;background:#F4F1EA;color:#16222F;border-color:#F4F1EA">เริ่มบทที่ 1</a></div>
+    </div>
+    <div>
+      <svg id="heroSvg" viewBox="0 0 460 320" role="img" aria-label="กราฟแอนิเมชันแสดง dose-response curve ของ Standard และ Test ที่เลื่อนตามแกน log-dose"></svg>
+      <div class="readout" id="heroReadout" aria-live="off" style="margin-top:6px"></div>
+      <div class="small" style="color:#B9B3A7">ภาพจำลอง: เส้น Test เกิดจากการเลื่อนเส้น Standard ตามแนวนอนเป็นระยะ log(RP) ด้วยโมเดล 4PL แบบขนาน</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- MODULE 1 -->
+<section class="module" id="m1">
+  <div class="kicker">บทที่ 1 &middot; Sections 1 และ 2</div>
+  <h2>&lt;1033&gt; ตรวจสอบความแรงเชิงเปรียบเทียบ (Relative Potency) ไม่ใช่การชั่งมวล</h2>
+  <p class="lead">Bioassay แตกต่างจากวิธีวิเคราะห์ทางเคมี (เช่น HPLC) เพราะต้องอาศัยระบบชีวภาพ (สัตว์ทดลอง เซลล์มีชีวิต หรือ receptor complex) ทำให้ผลทดสอบมักมีความแปรปรวนสูงกว่า บท &lt;1033&gt; จึงมองการ validation จากมุมของ "การวัดฤทธิ์ทางชีวภาพ (activity)" และตลอดทั้งบทคำว่า "bioassay" ให้หมายถึง "relative potency bioassay"</p>
+  <p>Standard จะถูกกำหนดความแรงเริ่มต้นเป็น 1.0 (หรือ 100%) ส่วนความแรงของ Test sample คืออัตราส่วนไร้มิติที่ได้จากการเทียบ concentration-response curve ของ Test กับ Standard (หาก Standard มีค่าความแรงระบุไว้จากคุณสมบัติอื่น เช่น ความเข้มข้นโปรตีน ความแรงของ Test จะเท่ากับ Relative Potency คูณด้วยค่าที่กำหนดของ Standard) ทั้งนี้ Validation จะทำเมื่อขั้นตอน Assay Development เสร็จสมบูรณ์แล้ว โดยมี Validation Protocol กำกับ</p>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>ทำไมต้องวัดเทียบกับ Standard ในเพลตหรือรอบเดียวกัน?</h3><span class="src">Sections 1, 2 (ภาพจำลอง)</span></div>
+    <p class="small">การตอบสนองของเซลล์เปลี่ยนไปในแต่ละวัน ลองเลื่อนสไลเดอร์ความแรงเซลล์วันที่ 2: กราฟทั้งคู่ขยับขึ้นลงพร้อมกัน แต่ระยะเลื่อนแนวนอน (<span class="sym">RP = 2.00</span>) ยังคงเดิม</p>
+    <div class="ctrl"><label for="whyDrift">สัญญาณเซลล์วันที่ 2</label><input type="range" id="whyDrift" min="45" max="125" step="1" value="65"><output id="whyDriftO"></output></div>
+    <svg id="whyStdSvg" viewBox="0 0 880 185" role="img" aria-label="เปรียบเทียบวันที่ 1 กับวันที่ 2 แสดงค่า RP ที่คงเดิมแม้สัญญาณเซลล์เปลี่ยน"></svg>
+  </div>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>Parallelism: ทำไมกราฟต้องขนานกันจึงจะรายงาน Relative Potency ได้</h3><span class="src">Section 2</span></div>
+    <p class="small">สมมติฐานของ Parallel-line หรือ Parallel-curve bioassay (เช่น 4PL) คือกราฟของ Test และ Standard ต้องมีรูปร่างเหมือนกัน (ขนานกัน) ต่างกันเพียงระยะเลื่อนแนวนอนบนแกน log dose ลองเลื่อนสไลเดอร์ด้านล่าง เมื่อความชัน (slope) ไม่เท่ากัน ระยะห่างแนวนอนที่ระดับการตอบสนอง 20%, 50%, 80% จะให้ค่า RP ไม่เท่ากัน ทำให้ระบุค่า Relative Potency เดี่ยวๆ ไม่ได้ จึงต้องตรวจ Similarity/Parallelism ก่อนเสมอ (ดูรายละเอียดใน &lt;1032&gt; และ &lt;1034&gt;)</p>
+    <div class="grid2">
+      <div>
+        <div class="ctrl"><label for="pRP">ความแรงจริง (True RP)</label><input type="range" id="pRP" min="-1.2" max="1.2" step="0.01" value="0.3466"><output id="pRPo"></output></div>
+        <div class="ctrl"><label for="pSlope">อัตราส่วน Slope (Test/Std)</label><input type="range" id="pSlope" min="0.5" max="1.8" step="0.01" value="1"><output id="pSlopeo"></output></div>
+        <div class="ctrl"><label for="pMode">รูปแบบ Assay model</label><select id="pMode"><option value="4pl">Parallel-curve (4PL)</option><option value="sr">Slope-ratio (เส้นตรง)</option></select><span></span></div>
+        <div id="parVerdict" style="margin-top:10px"></div>
+        <p class="small muted" id="parNote" style="margin-top:10px"></p>
+      </div>
+      <svg id="parSvg" viewBox="0 0 440 280" role="img" aria-label="กราฟ Standard และ Test เปรียบเทียบความขนาน"></svg>
+    </div>
+    <div class="legend"><span><i style="background:var(--std)"></i>Standard</span><span><i style="background:var(--test)"></i>Test</span></div>
+  </div>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>คำศัพท์สำคัญที่ USP &lt;1033&gt; ใช้ตลอดทั้งบท</h3><span class="src">Section 2</span></div>
+    <p class="small muted">คลิกที่การ์ดแต่ละใบเพื่อเปิดดูความหมายตาม USP และตัวอย่างการใช้งานจริง</p>
+    <div class="grid3" id="vocab"></div>
+  </div>
+</section>
+
+<!-- MODULE 2 -->
+<section class="module" id="m2">
+  <div class="kicker">บทที่ 2 &middot; Section 2.4</div>
+  <h2>พารามิเตอร์หลักที่ต้อง Verify มี 4 ตัว พร้อมถอดรหัสสูตร Intermediate Precision</h2>
+  <p class="lead">พารามิเตอร์ที่ต้องทวนสอบ (verify) ใน Bioassay validation ตาม &lt;1033&gt; มี 4 ตัว ได้แก่ Relative Accuracy, Specificity, Intermediate Precision (ซึ่งรวม Repeatability ไว้แล้ว) และ Range</p>
+  <div class="grid2 reveal">
+    <div class="panel" style="margin:0">
+      <h3>1. Relative Accuracy (ความถูกต้องเชิงสัมพัทธ์)</h3>
+      <p class="small">คือความสัมพันธ์ระหว่างความแรงที่วัดได้กับความแรงที่ทราบค่าจริง โดยใน bioassay หมายถึงการมีความชันเท่ากับ 1 (unit slope) ระหว่าง log(Measured RP) กับ log(Known RP) นิยมทดสอบด้วยการทำ <b>Dilutional linearity</b> คือเจือจาง Standard (หรือ Test ที่ทราบความแรง) ให้ได้หลายระดับเป้าหมาย แล้วประเมินทั้ง <b>Relative Bias (RB)</b> ในแต่ละระดับ และดูว่ามีแนวโน้ม (trend) ของ bias ข้ามระดับหรือไม่</p>
+      <div class="formula">RB = 100 &middot; (Measured Potency / Target Potency &minus; 1) %</div>
+      <p class="small muted" style="margin-top:8px"><b>ตัวอย่าง:</b> เตรียมตัวอย่างความแรงเป้าหมาย <span class="sym">Target = 1.00</span> แต่วัดได้ค่าเฉลี่ยเรขาคณิต <span class="sym">GM = 1.0497</span> จะได้ <span class="sym">RB = 100 &middot; (1.0497 / 1.00 &minus; 1) = +4.97%</span> แปลว่าวิธีวัดอ่านค่าสูงกว่าความจริงประมาณ 5%</p>
+    </div>
+    <div class="panel" style="margin:0">
+      <h3>2. Specificity (ความจำเพาะ)</h3>
+      <p class="small">การพิสูจน์ว่าองค์ประกอบในเมทริกซ์ (matrix components), สารจากกระบวนการผลิต หรือ degradation products ไม่รบกวนการวัด ทำได้โดยเจือจาง Standard แบบขนานทั้งแบบ <b>ไม่เติม</b> และ <b>เติม (spike)</b> สารที่อาจรบกวน หากกราฟขนานกันและค่า RP ตรงตามการเทียบ Standard กับ Standard (ประเมินด้วย Equivalence test ทั้งคู่) ถือว่าวิธีมีความจำเพาะต่อสารนั้น นอกจากนี้ยังรวมถึงความสามารถในการแยกแยะชีววัตถุที่โครงสร้างคล้ายกันด้วย</p>
+    </div>
+    <div class="panel" style="margin:0">
+      <h3>3. Intermediate Precision (IP ความเที่ยงภายในห้องแล็บ)</h3>
+      <p class="small">ความแปรปรวนรวมภายใต้เงื่อนไขการทำงานปกติที่เปลี่ยนไปตามเวลาภายในห้องแล็บเดียว (หรือเรียกว่า inter-run variability) เช่น เปลี่ยน Analyst, เปลี่ยนเครื่อง, เปลี่ยน Lot ของ reagent หรือ media แนะนำให้แยกองค์ประกอบความแปรปรวนด้วย <b>Mixed-model (REML)</b></p>
+      <div class="formula">IP = 100 &middot; (e<sup>&radic;(&sigma;&sup2;<sub>Inter</sub> + &sigma;&sup2;<sub>Intra</sub>)</sup> &minus; 1) %</div>
+      <p class="small muted" style="margin-top:8px">ดูการถอดรหัสสูตรทีละตัวแปรและตัวอย่างการแทนค่าจริงในกล่องด้านล่าง</p>
+    </div>
+    <div class="panel" style="margin:0">
+      <h3>4. Range (ช่วงความแรงที่ใช้งานได้)</h3>
+      <p class="small">ช่วงความแรงจริงที่พิสูจน์แล้วว่ามี Relative Accuracy และ IP ผ่านเกณฑ์ โดยได้มาจากผล Dilutional linearity อย่างน้อยต้องครอบคลุม Product Specification Range และหาก validate ให้กว้างกว่า Spec จะมีประโยชน์มากกับงาน Stability (ยาที่ความแรงลดลง) เพราะช่วยลดการต้องเจือจางหรือทำให้เข้มข้นใหม่เพื่อดึงตัวอย่างกลับเข้าช่วงวัด</p>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE VISUAL IP VARIANCE MACHINE (replaces long text wall) -->
+  <div class="panel reveal">
+    <div class="panel-head"><h3>ภาพจำลองสูตร Intermediate Precision (IP) และการใช้งานจริงในห้องแล็บ QC</h3><span class="src">Section 2.4, Table 6</span></div>
+    <p class="small">เห็นภาพชัดๆ ว่าความแปรปรวนใน Run (<span class="sym">&sigma;&sup2;<sub>Intra</sub></span> ปิเปตต์/หลุมเพลต) และระหว่าง Run (<span class="sym">&sigma;&sup2;<sub>Inter</sub></span> วัน/Analyst/Lot) บวกกันเป็น Variance รวม ถอดรากเป็น SD บนสเกล ln แล้วแปลงเป็น %GCV อย่างไร</p>
+    <svg id="ipLabSvg" viewBox="0 0 880 345" role="img" aria-label="แผนภาพเคลื่อนไหวแสดงความแปรปรวนระหว่าง Run และภายใน Run ที่ป้อนเข้าสู่สูตร IP"></svg>
+    <div class="grid2" style="margin-top:10px">
+      <div class="ctrl"><label for="ipVr">&sigma;&sup2;<sub>Inter</sub> (ระหว่าง Run)</label><input type="range" id="ipVr" min="0" max="0.008" step="0.000001" value="0.002723"><output id="ipVrO"></output></div>
+      <div class="ctrl"><label for="ipVe">&sigma;&sup2;<sub>Intra</sub> (ภายใน Run)</label><input type="range" id="ipVe" min="0" max="0.008" step="0.000001" value="0.002172"><output id="ipVeO"></output></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn sec" data-ip-preset="usp" type="button">USP Table 6 (7.2%)</button>
+      <button class="btn sec" data-ip-preset="inter" type="button">Analyst/วัน ต่างกันมาก</button>
+      <button class="btn sec" data-ip-preset="intra" type="button">ปิเปตต์/เพลต แกว่งมาก</button>
+      <button class="btn" id="ipWalkBtn" type="button">เล่นแอนิเมชันทีละขั้น (3 ขั้น)</button>
+    </div>
+    <div class="diag-strip" id="ipDiag" aria-live="polite"></div>
+  </div>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>เกมจัดหมวดพารามิเตอร์จาก ICH Q2 / &lt;1225&gt;</h3><span class="src">Sections 1, 2.4</span></div>
+    <p class="small">คลิกเลือกพารามิเตอร์ด้านบน แล้วคลิกกล่องด้านล่างเพื่อจัดหมวดตามที่ USP &lt;1033&gt; กำหนด</p>
+    <div class="chipbank" id="chipBank"></div>
+    <div class="bins">
+      <div class="bin" data-bin="req"><h4>ต้อง Verify ใน Bioassay Validation</h4><div class="placed"></div></div>
+      <div class="bin" data-bin="cond"><h4>ใช้เฉพาะบางบริบท หรือทำก่อน Validation</h4><div class="placed"></div></div>
+      <div class="bin" data-bin="no"><h4>มักไม่เกี่ยวข้องกับ Relative Potency</h4><div class="placed"></div></div>
+    </div>
+    <div class="feedback" id="sortFb" aria-live="polite"></div>
+    <div class="btnrow"><button class="btn sec" id="sortReset" type="button">เริ่มจัดหมวดใหม่</button></div>
+  </div>
+</section>
+
+<!-- MODULE 3 -->
+<section class="module" id="m3">
+  <div class="kicker">บทที่ 3 &middot; Sections 2.1 ถึง 2.3, 2.7</div>
+  <h2>เขียน Protocol ให้ชัดก่อนรัน แล้วออกแบบการทดลองให้จับความแปรปรวนจริงได้</h2>
+  <p class="lead">Validation Protocol ต้องกำหนดตัวอย่าง แผนการทดลอง กลยุทธ์การทำซ้ำ พารามิเตอร์ เกณฑ์ยอมรับที่มีเหตุผลรองรับ และแผนวิเคราะห์ข้อมูลไว้ล่วงหน้า ข้อสำคัญคือ "การไม่พบความแตกต่างอย่างมีนัยสำคัญทางสถิติ" (P &gt; 0.05) ไม่สามารถใช้ยืนยันความผ่านเกณฑ์ได้ ต้องใช้แนวทาง Equivalence test</p>
+
+  <div class="grid2">
+    <div class="panel reveal">
+      <div class="panel-head"><h3>Checklist: Validation Protocol</h3><span class="src">Section 2.1</span></div>
+      <div id="protoList"></div>
+      <p class="small muted" id="protoCount" style="margin-top:8px"></p>
+    </div>
+    <div class="panel reveal">
+      <div class="panel-head"><h3>Checklist: Validation Report</h3><span class="src">Section 2.2</span></div>
+      <div id="reportList"></div>
+      <p class="small muted" id="reportCount" style="margin-top:8px"></p>
+    </div>
+  </div>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>การเลือก Potency Levels ให้เว้นระยะเท่ากันบนแกน Log</h3><span class="src">Sections 2.3, 2.7</span></div>
+    <p class="small">USP กำหนดให้ใช้ความแรงอย่างน้อย 3 ระดับ และแนะนำที่ 5 ระดับ ครอบคลุมช่วง Spec ที่จะใช้งานจริง เนื่องจากวิเคราะห์บนสเกล log การเว้นระยะเท่ากันบนแกน log (ค่ากลางคือค่าเฉลี่ยเรขาคณิต เช่น &radic;(0.50 &times; 1.00) = 0.71) จะช่วยให้ความแรงแต่ละช่วงมีสัดส่วนเท่ากันจริง (ลดลงครึ่งหนึ่งจาก 1.00 เหลือ 0.50 มีระยะบนแกน log เท่ากับเพิ่มขึ้นสองเท่าจาก 1.00 เป็น 2.00)</p>
+    <div class="grid2">
+      <div>
+        <div class="ctrl"><label for="lvLo">ระดับต่ำสุด</label><input type="range" id="lvLo" min="0.2" max="0.9" step="0.01" value="0.5"><output id="lvLoO"></output></div>
+        <div class="ctrl"><label for="lvHi">ระดับสูงสุด</label><input type="range" id="lvHi" min="1.1" max="4" step="0.01" value="2"><output id="lvHiO"></output></div>
+        <div class="ctrl"><label for="lvN">จำนวนระดับ (Levels)</label><input type="range" id="lvN" min="2" max="9" step="1" value="5"><output id="lvNO"></output></div>
+        <div id="lvVerdict" style="margin-top:8px"></div>
+        <div class="formula" id="lvList" style="margin-top:10px"></div>
+      </div>
+      <svg id="lvSvg" viewBox="0 0 440 150" role="img" aria-label="เปรียบเทียบตำแหน่ง potency levels บนแกน linear และแกน log"></svg>
+    </div>
+  </div>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>การออกแบบ DOE เพื่อแยกแหล่งความแปรปรวน (Factorial vs. Nested)</h3><span class="src">Section 2.7, Table 2, Figure 2</span></div>
+    <p class="small">แหล่งความแปรปรวนประกอบด้วยการเตรียมตัวอย่าง, ปัจจัยภายใน Run และปัจจัยระหว่าง Run ต้องเตรียม Test และ Standard แยกอิสระในแต่ละ Run เสมอ แผนการทดลองควรใส่ปัจจัยที่จะเปลี่ยนจริงในระยะยาว (เช่น Analyst, Cell prep, Reagent lot) ใช้มากกว่า 2 ระดับเมื่อทำได้ และสุ่มลำดับการรัน (randomize) เพื่อลดผลของลำดับเวลา</p>
+    <div class="steps" id="doeTabs"><button class="on" data-v="full" type="button">Full factorial (Table 2)</button><button data-v="nest" type="button">Nested design (Figure 2)</button></div>
+    <div class="grid2">
+      <svg id="doeSvg" viewBox="0 0 420 300" role="img" aria-label="แผนภาพการออกแบบการทดลอง DOE"></svg>
+      <div>
+        <div style="overflow-x:auto"><table class="t" id="doeTable"></table></div>
+        <div class="btnrow"><button class="btn sec" id="doePlay" type="button">เล่นแอนิเมชันลำดับ Run</button></div>
+        <p class="small muted" id="doeNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 4 -->
+<section class="module" id="m4">
+  <div class="kicker">บทที่ 4 &middot; Section 2.7 และ Appendix 1</div>
+  <h2>วิเคราะห์บนสเกล Log Relative Potency และรายงานเป็น %GCV</h2>
+  <p class="lead">ค่า Relative Potency มักมีการแจกแจงแบบ Log-normal คือเบ้ขวา และมี SD แปรผันตรงตามระดับความแรง (ความแรงสูงก็ยิ่งแกว่งกว้าง) แต่สถิติมาตรฐานอย่าง ANOVA หรือ Confidence Interval ต้องการข้อมูลที่สมมาตรและมีความแปรปรวนคงที่ การใส่ Log transform จึงช่วยให้ข้อมูลเข้าเงื่อนไขทั้งสองข้อ จะใช้ฐานใดก็ได้หากใช้ฐานเดียวกันตลอดทั้งการวิเคราะห์ (ในบทนี้ใช้ Natural log หรือ ln)</p>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>เห็นกับตา: Log transform เปลี่ยนรูปร่างข้อมูลอย่างไร</h3><span class="src">Section 2.7, Appendix 1</span></div>
+    <div class="grid2">
+      <div>
+        <div class="ctrl"><label for="lnSd">SD บนสเกล log</label><input type="range" id="lnSd" min="0.02" max="0.6" step="0.01" value="0.35"><output id="lnSdO"></output></div>
+        <div class="btnrow"><button class="btn" id="lnToggle" type="button">ใส่ Log transform</button></div>
+        <div class="grid2" style="gap:10px">
+          <div class="stat"><div class="l">%GCV (สเกล log)</div><div class="v" id="lnGcv"></div></div>
+          <div class="stat"><div class="l">%CV (สเกลเดิม)</div><div class="v" id="lnCv"></div></div>
+        </div>
+        <p class="small" style="margin-top:10px"><span class="sym">%GCV = 100 &middot; (e<sup>SD</sup> &minus; 1)</span> มีค่าใกล้เคียงกับ %CV บนสเกลเดิมเมื่อ %CV ต่ำกว่า 20% แต่ถ้าเกิน 20% ค่าทั้งสองจะเริ่มต่างกันชัดเจน (ลองเลื่อน SD ไปที่ 0.35 จะเห็น 41.9% vs 36.1%) จึงห้ามใช้ปนกัน และ <b>Geometric Mean (GM)</b> คือค่าประมาณของ <i>ค่ามัธยฐาน (Median)</i> ไม่ใช่ค่าเฉลี่ยเลขคณิตของสเกลเดิม</p>
+      </div>
+      <div>
+        <svg id="lnSvg" viewBox="0 0 440 240" role="img" aria-label="ฮิสโตแกรมจำลองของ Relative Potency บนสเกลเดิมและสเกล log"></svg>
+        <p class="small muted">ข้อมูลจำลอง: สุ่ม Log-normal 4,000 ค่าที่ค่ามัธยฐาน 1.0 เส้นประคือ Geometric Mean</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="decode reveal">
+    <h4>ถอดรหัสสูตร GM, %GCV และ 90% CI (Table 1)</h4>
+    <ul>
+      <li><span class="sym">GM = e<sup>Average(ln RP)</sup></span> แปลงค่าเฉลี่ยบนสเกล ln กลับเป็นสเกลความแรงเดิม</li>
+      <li><span class="sym">%GCV = 100 &middot; (e<sup>SD(ln RP)</sup> &minus; 1)</span> โดยที่ <span class="sym">GSD = e<sup>SD</sup></span> คือตัวคูณความกว้างของช่วงความเชื่อมั่นบนสเกลเดิม (หากไม่มีความแปรปรวนเลย <span class="sym">SD = 0</span> จะได้ <span class="sym">GSD = 1</span> และ <span class="sym">%GCV = 0%</span>)</li>
+      <li><span class="sym">CI<sub>ln</sub> = Average &plusmn; t<sub>&alpha;,df</sub> &middot; SD / &radic;n</span> สำหรับ 90% CI ใช้ <span class="sym">&alpha; = 0.05</span> ด้านเดียว และ <span class="sym">df = n &minus; 1</span> (เมื่อ <span class="sym">n = 8</span> จะได้ <span class="sym">df = 7</span> เปิดตาราง Student's t ได้ <span class="sym">t = 1.89</span>) จากนั้นแปลงขอบล่างและขอบบนกลับเป็น % Relative Bias ด้วย <span class="sym">100 &middot; (e<sup>CI</sup> / Target &minus; 1)%</span></li>
+    </ul>
+  </div>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>เครื่องคำนวณ Table 1: GM, Relative Bias, %GCV และ 90% CI</h3><span class="src">Table 1, Section 2.7</span></div>
+    <p class="small">ใส่ค่าเริ่มต้นจากระดับ 1.00 ใน USP Table 4 (แต่ละแถวคือค่า GM ของ duplicate ในแต่ละ Run ทั้ง 8 รอบ) ลองแก้ตัวเลขหรือค่า Target เพื่อดูสูตรคำนวณสด</p>
+    <div class="grid2">
+      <div>
+        <div style="overflow-x:auto"><table class="t" id="t1Table"></table></div>
+        <div class="ctrl" style="grid-template-columns:165px 1fr"><label for="t1Target">Target potency</label><input type="number" id="t1Target" value="1.00" step="0.01" min="0.01"></div>
+        <div class="btnrow"><button class="btn sec" id="t1Reset" type="button">คืนค่าเริ่มต้นจาก USP</button></div>
+      </div>
+      <div>
+        <div class="grid2" style="gap:10px">
+          <div class="stat"><div class="l">GM</div><div class="v" id="t1GM"></div></div>
+          <div class="stat"><div class="l">Relative bias</div><div class="v" id="t1RB"></div></div>
+          <div class="stat"><div class="l">%GCV</div><div class="v" id="t1GCV"></div></div>
+          <div class="stat"><div class="l">90% CI ของ RB</div><div class="v" id="t1CI" style="font-size:17px"></div></div>
+        </div>
+        <div class="formula" id="t1Work" style="margin-top:12px;line-height:1.7"></div>
+        <p class="small muted" style="margin-top:8px">หมายเหตุ: ใน USP พิมพ์ GM = 1.0497, RB = 4.97%, %GCV = 7.4% และ CI (0.07%, 10.1%) ค่า %GCV (7.4%) นี้คำนวณจากค่าเฉลี่ยราย Run จึงต่ำกว่า IP ของระดับ 1.00 ใน Table 6 (8.5%) ซึ่งคำนวณจากข้อมูลราย Replicate</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout reveal"><b>เลขนัยสำคัญ (Significant figures, Section 2.7):</b> Bioassay ที่มี %GCV ระหว่าง 2% ถึง 20% รองรับการรายงานผลที่ <b>2 เลขนัยสำคัญ</b> (เช่น 1.2 และ 0.12 มี 2 เลขนัยสำคัญเท่ากัน ไม่ใช่ดูจำนวนตำแหน่งทศนิยม) ให้ปัดเศษเฉพาะตอนสุดท้ายเมื่อได้ Reportable value แล้วเท่านั้น ห้ามปัดเศษระหว่างทาง และควรกำหนด Product Specification ด้วยจำนวนเลขนัยสำคัญที่สอดคล้องกัน</div>
+</section>
+
+<!-- MODULE 5 -->
+<section class="module" id="m5">
+  <div class="kicker">บทที่ 5 &middot; Section 2.7, Figure 1</div>
+  <h2>เทียบ "ทั้งช่วง 90% CI" กับเกณฑ์ (Equivalence) ไม่ใช่ดูแค่จุดประมาณหรือ P-value</h2>
+  <p class="lead">การทำ Significance test (เช่น t-test แล้วได้ P &gt; 0.05) บอกได้เพียงว่า "ไม่มีหลักฐานพอจะสรุปว่าต่างจาก 0%" ซึ่งไม่ได้แปลว่าวิธีมีความแม่นยำตามเกณฑ์ หากข้อมูลแกว่งมากหรือรันน้อยเกินไป t-test มักจะให้ P &gt; 0.05 แบบหลอกๆ การทดสอบแบบ <b>Equivalence test</b> จึงบังคับให้ "ทั้งช่วง Confidence Interval" ต้องตกอยู่ภายในขอบเกณฑ์ยอมรับ โดย &lt;1033&gt; ใช้ <b>90% CI</b> ซึ่งเทียบเท่ากับวิธี Two One-Sided Tests (TOST) ที่ใช้ในงาน Bioequivalence</p>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>เปรียบเทียบ Equivalence Test กับ Significance Test</h3><span class="src">Figure 1</span></div>
+    <div class="grid2">
+      <div>
+        <div class="ctrl"><label for="eqEst">จุดประมาณ (Point est. RB)</label><input type="range" id="eqEst" min="-15" max="15" step="0.01" value="5"><output id="eqEstO"></output></div>
+        <div class="ctrl"><label for="eqHw">ความกว้างครึ่งช่วง CI</label><input type="range" id="eqHw" min="0.5" max="14" step="0.01" value="6"><output id="eqHwO"></output></div>
+        <div class="ctrl"><label for="eqLim">เกณฑ์ยอมรับ (Criterion)</label><input type="range" id="eqLim" min="5" max="25" step="0.5" value="12"><output id="eqLimO"></output></div>
+        <div class="btnrow">
+          <button class="btn sec" data-eq="a" type="button">Scenario a (ตก)</button>
+          <button class="btn sec" data-eq="b" type="button">Scenario b (ผ่าน)</button>
+          <button class="btn sec" data-eq="c" type="button">Scenario c (ผ่าน)</button>
+          <button class="btn sec" data-eq="usp" type="button">USP ระดับ 1.00</button>
+        </div>
+        <div style="overflow-x:auto;margin-top:8px"><table class="t">
+          <tr><th>แนวทาง</th><th>คำถามที่ทดสอบ</th><th>ผลตัดสิน</th></tr>
+          <tr><td>Significance test</td><td class="small">CI ไม่คร่อม 0% ใช่ไหม?</td><td id="eqSig"></td></tr>
+          <tr><td>Equivalence test</td><td class="small">CI ทั้งช่วงอยู่ในเกณฑ์ใช่ไหม?</td><td id="eqEqv"></td></tr>
+        </table></div>
+        <p class="small" id="eqExplain" style="margin-top:10px"></p>
+      </div>
+      <svg id="eqSvg" viewBox="0 0 440 300" role="img" aria-label="กราฟแสดงช่วงความเชื่อมั่นเทียบกับขอบเกณฑ์ยอมรับ"></svg>
+    </div>
+    <p class="small muted" style="margin-top:8px">ขอบเกณฑ์สมมาตรบนสเกลอัตราส่วน (log scale): เกณฑ์ +12% (&times;1.12) มีคู่สมมาตรล่างคือ &divide;1.12 = &minus;10.7% (USP ปัดเป็น &minus;11%)</p>
+    <svg id="mirrorSvg" viewBox="0 0 880 120" style="margin-top:6px" role="img" aria-label="เทียบความสมมาตรบนสเกลอัตราส่วนกับความไม่สมมาตรบนสเกลเปอร์เซ็นต์"></svg>
+  </div>
+</section>
+
+<!-- MODULE 6 -->
+<section class="module" id="m6">
+  <div class="kicker">บทที่ 6 &middot; Sections 2.5, 2.7, 3</div>
+  <h2>ตั้งเกณฑ์ Validation จากความเสี่ยง OOS (Cpm) และคำนวณจำนวน Validation Runs</h2>
+  <p class="lead">เกณฑ์ยอมรับใน Validation ไม่ได้ตั้งขึ้นมาลอยๆ แต่ควรตั้งจากความเสี่ยงที่ผลทดสอบจะหลุด Product Specification (OOS) เมื่อรู้ Spec ของผลิตภัณฑ์ USP &lt;1033&gt; ใช้ดัชนี <b>Cpm</b> เชื่อมโยงระหว่างความกว้างของ Spec, Relative Bias (RB) และ IP เพื่อคาดการณ์โอกาสเกิด OOS (บางห้องแล็บตั้งเป้า Cpm &ge; 1.3 ซึ่งคิดเป็นโอกาส OOS ราว 1 ใน 10,000)</p>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>เครื่องคำนวณ Cpm และโอกาสเกิด OOS</h3><span class="src">Section 2.5, Table 3</span></div>
+    <div class="formula">Cpm = (ln USL &minus; ln LSL) / ( 6 &middot; &radic;( &sigma;&sup2;<sub>Product</sub> + RB&sup2; + &sigma;&sup2;<sub>RA</sub> ) )<br>&sigma;&sup2;<sub>RA</sub> = [ln(1 + IP)]&sup2; / k,&nbsp;&nbsp; P(OOS) = 2 &middot; &Phi;(&minus;3 &middot; Cpm)</div>
+    <svg id="cpmAnatSvg" viewBox="0 0 880 118" style="margin-top:10px" role="img" aria-label="เทียบความกว้าง Spec กับพื้นที่ 6 sigma แยกส่วน Product, Bias และ Assay"></svg>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <div class="ctrl"><label for="cLsl">LSL (ขอบล่าง Spec)</label><input type="range" id="cLsl" min="0.4" max="0.95" step="0.01" value="0.71"><output id="cLslO"></output></div>
+        <div class="ctrl"><label for="cUsl">USL (ขอบบน Spec)</label><input type="range" id="cUsl" min="1.05" max="2.5" step="0.01" value="1.41"><output id="cUslO"></output></div>
+        <div class="ctrl"><label for="cIp">เกณฑ์ IP (%GCV)</label><input type="range" id="cIp" min="1" max="30" step="0.5" value="8"><output id="cIpO"></output></div>
+        <div class="ctrl"><label for="cRb">เกณฑ์ RB (%)</label><input type="range" id="cRb" min="0" max="30" step="0.5" value="12"><output id="cRbO"></output></div>
+        <div class="ctrl"><label for="cK">จำนวน Run ต่อผลรายงาน (k)</label><input type="range" id="cK" min="1" max="6" step="1" value="3"><output id="cKO"></output></div>
+        <div class="ctrl"><label for="cProd">ความแปรปรวน Lot สินค้า</label><input type="range" id="cProd" min="0" max="15" step="0.5" value="0"><output id="cProdO"></output></div>
+        <div class="btnrow">
+          <button class="btn sec" data-cpm="20,20" type="button">IP 20 / RB 20</button>
+          <button class="btn sec" data-cpm="8,12" type="button">IP 8 / RB 12</button>
+          <button class="btn sec" data-cpm="10,5" type="button">IP 10 / RB 5</button>
+        </div>
+      </div>
+      <div>
+        <div class="grid2" style="gap:10px">
+          <div class="stat"><div class="l">Cpm</div><div class="v" id="cCpm"></div></div>
+          <div class="stat"><div class="l">P(OOS)</div><div class="v" id="cOos"></div></div>
+        </div>
+        <div id="cVerdict" style="margin:10px 0"></div>
+        <svg id="cSvg" viewBox="0 0 440 200" role="img" aria-label="การแจกแจงของผลรายงานเทียบกับขอบ Spec"></svg>
+        <p class="small muted">กราฟแสดงการแจกแจงบนสเกล log ที่จุดกึ่งกลาง Spec โดยรวม RB&sup2; ไว้ใน &sigma;<sub>eff</sub> พื้นที่สีแดงคือโอกาสเกิด OOS</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>ต้องรัน Validation กี่รอบ (Sample Size)?</h3><span class="src">Section 2.7, Section 3</span></div>
+    <p class="small">จำนวน Run ขั้นต่ำที่ช่วยคุมทั้งความเสี่ยง Type I (&alpha; = วิธีแย่แต่หลุดผ่าน) และ Type II (&beta; = วิธีดีแต่ดันตก) โดยสมมติว่าความลำเอียงแท้จริงเป็นศูนย์:</p>
+    <div class="formula">n &ge; ( t<sub>&alpha;,df</sub> + t<sub>&beta;/2,df</sub> )&sup2; &middot; &sigma;&sup2;<sub>IP</sub> / &theta;&sup2;&nbsp;&nbsp;&nbsp;<span class="sub">โดย df = n &minus; 1 (ต้องแก้แบบวนซ้ำ)</span></div>
+    <div class="decode" style="margin-top:12px">
+      <h4>ความหมายของแต่ละตัวแปรในสูตรหาจำนวน Run</h4>
+      <ul>
+        <li><span class="sym">&sigma;<sub>IP</sub></span> = ค่า IP เบื้องต้นที่คาดไว้จากช่วง Assay Development (ในสเกล log คือ <span class="sym">ln(1 + IP)</span>) ยิ่งวิธีแกว่งมาก ยิ่งต้องรันหลายรอบ</li>
+        <li><span class="sym">&theta;</span> = เกณฑ์ Relative Bias ที่ยอมรับได้ (ในสเกล log คือ <span class="sym">ln(1 + RB)</span>) ยิ่งเกณฑ์แคบ ยิ่งต้องรันหลายรอบ</li>
+        <li><span class="sym">t<sub>&alpha;,df</sub></span> และ <span class="sym">t<sub>&beta;/2,df</sub></span> = ค่าวิกฤตจากตาราง Student's t ที่ <span class="sym">df = n &minus; 1</span> เนื่องจาก df ขึ้นอยู่กับ n ที่เรากำลังหา จึงต้องแทนค่าทดลองวนซ้ำ (iterative) จนกว่า <span class="sym">n</span> จะมากกว่าหรือเท่ากับฝั่งขวา</li>
+      </ul>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div>
+        <div class="ctrl"><label for="nIp">IP ที่คาดไว้ (%GCV)</label><input type="range" id="nIp" min="2" max="30" step="0.5" value="8"><output id="nIpO"></output></div>
+        <div class="ctrl"><label for="nTh">เกณฑ์ RB (&theta;)</label><input type="range" id="nTh" min="4" max="30" step="0.5" value="12"><output id="nThO"></output></div>
+        <div class="ctrl"><label for="nA">&alpha; (ด้านเดียว)</label><select id="nA"><option>0.01</option><option selected>0.05</option><option>0.10</option></select><span></span></div>
+        <div class="ctrl"><label for="nB">&beta;</label><select id="nB"><option>0.01</option><option selected>0.05</option><option>0.10</option><option>0.20</option></select><span></span></div>
+      </div>
+      <div>
+        <div class="grid2" style="gap:10px">
+          <div class="stat"><div class="l">ค่าจากสูตรที่ df = 7</div><div class="v" id="nDf7"></div></div>
+          <div class="stat"><div class="l">คำตอบแบบวนซ้ำ (Iterative)</div><div class="v" id="nIter"></div></div>
+        </div>
+        <div class="formula" id="nWork" style="margin-top:10px"></div>
+        <div class="callout warn small" style="margin-top:10px"><b>ข้อสังเกตจากการตรวจ QC:</b> ในตัวอย่างของ USP (IP 8%, RB 12%, &alpha; = &beta; = 0.05) ใช้ค่า t ที่ df = 7 (1.89 และ 2.36) แล้วพิมพ์ผลลัพธ์ว่า "&asymp; 8 runs" แต่เมื่อคำนวณตรงตามสูตรจะได้ประมาณ 8.37 และหากแก้สมการวนซ้ำอย่างเคร่งครัดจะได้ 9 runs นอกจากนี้ USP ระบุว่าถ้าเผื่อ intrinsic bias ไว้ 2% จำนวนรอบจะเพิ่มเป็น 10 runs (คำนวณบนสมมติฐานทำ singlet ต่อรอบ)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 7 -->
+<section class="module" id="m7">
+  <div class="kicker">บทที่ 7 &middot; Sections 3.1 ถึง 3.3</div>
+  <h2>ลงมือวิเคราะห์จริงกับตัวอย่าง USP Validation (Table 4 ถึง Table 9)</h2>
+  <p class="lead">Spec ผลิตภัณฑ์ 0.71 ถึง 1.41 ทดสอบ 5 ระดับความแรง (0.50, 0.71, 1.00, 1.41, 2.00) โดยให้ 2 Analysts &times; 2 Media lots &times; 2 Runs = 8 Runs ต่อระดับความแรง และแต่ละ Run เตรียม Test dilution series แยกอิสระ 2 ชุด (Duplicate) เกณฑ์เป้าหมายจากบทที่ 6 คือ <b>IP &le; 8% GCV</b> และ <b>Relative Bias &le; 12%</b> ตัวเลขทุกช่องด้านล่างคำนวณสดในเบราว์เซอร์จาก USP Table 4</p>
+  <div class="panel reveal">
+    <div class="steps" id="exTabs">
+      <button class="on" data-v="data" type="button">1. ข้อมูลดิบและกราฟ</button>
+      <button data-v="ip" type="button">2. Intermediate precision</button>
+      <button data-v="ra" type="button">3. Relative accuracy</button>
+      <button data-v="range" type="button">4. สรุป Range</button>
+      <button data-v="reml" type="button">5. ปัจจัยที่ทำให้แกว่ง (REML)</button>
+    </div>
+
+    <div class="stepview on" data-v="data">
+      <div class="panel-head"><h3>กราฟผลการวัดเทียบกับระดับเป้าหมาย</h3><span class="src">Table 4, Figure 3</span></div>
+      <p class="small">ขั้นตอนแรกคือพล็อตกราฟเสมอ เพื่อดูความเบี่ยงเบนจากเส้น Unit line (ความชัน 1 ผ่านจุดกำเนิด) และดูว่าความแกว่งแต่ละระดับเท่ากันหรือไม่ จุดของ Analyst 1 (วงกลมสีน้ำเงิน) และ Analyst 2 (สี่เหลี่ยมสีส้ม) ขยับซ้ายขวาเล็กน้อยเพื่อให้มองแยกกันได้ชัดตาม USP Figure 3</p>
+      <svg id="exPlot" viewBox="0 0 900 340" role="img" aria-label="กราฟกระจายของความแรงที่วัดได้เทียบกับระดับเป้าหมายพร้อมเส้น unit line"></svg>
+      <div class="legend"><span><i style="background:var(--std)"></i>Analyst 1</span><span><i style="background:var(--test)"></i>Analyst 2</span><span><i style="background:var(--ink)"></i>Unit line (Slope = 1)</span></div>
+      <div style="overflow-x:auto;margin-top:12px"><table class="t" id="t4Table"></table></div>
+      <p class="small muted">ลำดับการวิเคราะห์ตาม USP: (1) ประเมิน IP ก่อน เพื่อตรวจว่าความแปรปรวนของแต่ละระดับใกล้เคียงกันพอจะรวม (pool) ได้หรือไม่ แล้วค่อย (2) ประเมิน Relative Accuracy การคำนวณมือด้วย One-way ANOVA ใช้ได้เฉพาะข้อมูลที่สมดุล (balanced) หากมีข้อมูลหายหรือไม่สมดุลต้องใช้ Mixed-model (REML)</p>
+    </div>
+
+    <div class="stepview" data-v="ip">
+      <div class="panel-head"><h3>แยกองค์ประกอบความแปรปรวนด้วย One-way ANOVA บน ln(RP)</h3><span class="src">Tables 5 และ 6</span></div>
+      <div class="decode" style="margin-top:0">
+        <h4>เข้าใจสูตร ANOVA ทีละขั้น: เลข 2 ในสูตรมาจากไหน?</h4>
+        <p class="small">ในแต่ละ Run เรามีผลวัดซ้ำ <b>2 ชุด</b> (Duplicate) ค่าความแปรปรวนเฉลี่ยระหว่าง Run หรือ <span class="sym">MS(Run)</span> จึงไม่ได้มีแค่ความต่างระหว่าง Run ล้วนๆ แต่ปน error ภายใน Run อยู่ด้วย ตามสูตร Expected Mean Square: <span class="sym">MS(Run) = Var(Error) + 2 &middot; Var(Run)</span> ดังนั้นเมื่อจะดึง <span class="sym">Var(Run)</span> ล้วนๆ ออกมา จึงต้องเอา <span class="sym">MS(Error)</span> ไปลบออกก่อนแล้วหารด้วย <span class="sym">2</span> จากนั้นจึงนำ <span class="sym">Var(Run) + Var(Error)</span> มาเข้าสูตร IP ตามบทที่ 2</p>
+      </div>
+      <div class="btnrow" id="ipLevelBtns"></div>
+      <div class="grid2">
+        <div>
+          <div style="overflow-x:auto"><table class="t" id="anovaTable"></table></div>
+          <div class="formula" id="anovaWork" style="margin-top:10px;line-height:1.8"></div>
+        </div>
+        <div>
+          <svg id="ipSvg" viewBox="0 0 440 260" role="img" aria-label="แผนภูมิแท่งแสดงองค์ประกอบความแปรปรวนในแต่ละระดับ"></svg>
+          <div class="legend"><span><i style="background:var(--std)"></i>Var(Run) ระหว่าง Run</span><span><i style="background:#9CC3E0"></i>Var(Error) ภายใน Run</span><span><i style="background:var(--fail)"></i>เกณฑ์ IP 8% GCV</span></div>
+        </div>
+      </div>
+      <div style="overflow-x:auto;margin-top:14px"><table class="t" id="t6Table"></table></div>
+      <div id="poolCheck" class="callout small" style="margin-top:12px"></div>
+    </div>
+
+    <div class="stepview" data-v="ra">
+      <div class="panel-head"><h3>Relative Bias พร้อม 90% CI ในแต่ละระดับ</h3><span class="src">Table 7, Figure 4</span></div>
+      <p class="small">คำนวณจาก <b>ค่าเฉลี่ยของ Duplicate ในแต่ละ Run (n = 8)</b> ไม่ใช่ n = 16 เพราะ duplicate 2 ชุดใน Run เดียวกันไม่ได้อิสระต่อกัน (ใช้ Analyst, Media lot และ Run เดียวกัน) ลองเลื่อนเกณฑ์ RB เพื่อดูว่าแต่ละระดับผ่านหรือไม่</p>
+      <div class="ctrl"><label for="raLim">เกณฑ์ RB ที่ยอมรับ</label><input type="range" id="raLim" min="5" max="20" step="0.5" value="12"><output id="raLimO"></output></div>
+      <svg id="raSvg" viewBox="0 0 900 300" role="img" aria-label="ช่วงความเชื่อมั่น 90% ของ Relative Bias เทียบกับขอบเกณฑ์ยอมรับ"></svg>
+      <div style="overflow-x:auto;margin-top:10px"><table class="t" id="t7Table"></table></div>
+      <div class="callout small" id="trendBox" style="margin-top:12px"></div>
+    </div>
+
+    <div class="stepview" data-v="range">
+      <div class="panel-head"><h3>สรุป Range: ช่วงระดับความแรงที่ผ่านทั้ง IP และ Relative Bias</h3><span class="src">Section 3.3</span></div>
+      <div class="ctrl"><label for="rgIp">เกณฑ์ IP (%GCV)</label><input type="range" id="rgIp" min="5" max="12" step="0.5" value="8"><output id="rgIpO"></output></div>
+      <div class="ctrl"><label for="rgRb">เกณฑ์ RB (%)</label><input type="range" id="rgRb" min="5" max="20" step="0.5" value="12"><output id="rgRbO"></output></div>
+      <svg id="rgSvg" viewBox="0 0 900 170" role="img" aria-label="ช่วงความแรงที่ผ่านการ validate"></svg>
+      <div id="rgVerdict" style="margin-top:6px"></div>
+      <p class="small" style="margin-top:10px"><b>ข้อสรุปของ USP:</b> Validated Range คือ <b>0.50 ถึง 1.41</b> ระดับ 2.00 ถูกตัดออกเพราะ 90% CI ของ Relative Bias ทะลุเกณฑ์ +12% (ขอบบน 14.32%) ส่วนระดับ 1.00 ที่ได้ IP 8.5% (เกิน 8.0% เล็กน้อย) บทวิเคราะห์ว่าเกิดจากความไม่แน่นอนของชุดข้อมูลขนาดเล็ก และเมื่อดูภาพรวม Table 6 (เฉลี่ย 7.2%) จึงสรุปว่า IP ผ่านตลอดช่วง 0.50 ถึง 1.41 ทั้งนี้ ขอบบนความเชื่อมั่น 95% ด้านเดียว (one-sided 95% UCB) ของ IP รวมเท่ากับ 11.8% GCV (คำนวณตามวิธีในวรรณกรรมสำหรับ variance components)</p>
+    </div>
+
+    <div class="stepview" data-v="reml">
+      <div class="panel-head"><h3>ปัจจัยไหนคือตัวการความแปรปรวน?</h3><span class="src">Table 9 (ค่า REML จาก USP)</span></div>
+      <svg id="remlSvg" viewBox="0 0 900 200" role="img" aria-label="สัดส่วนองค์ประกอบความแปรปรวนจากโมเดล REML"></svg>
+      <p class="small">จากโมเดล REML จะเห็นว่า <b>Analyst (0.0014)</b> มีส่วนต่อความแปรปรวนอย่างชัดเจน ขณะที่ <b>Media Lot (0.0000)</b> ไม่มีผล ในทางอุดมคติควรลดความต่างระหว่าง Analyst ตั้งแต่ช่วง Development แต่หากพบตอน Validation ห้องแล็บสามารถรับมือได้ด้วยการปรับปรุงการเทรนนิ่ง หรือออกแบบให้ Routine testing ใช้หลาย Analyst ร่วมกัน (ปัจจัยที่มีนัยสำคัญต้องถูกหมุนเวียนเข้ามาอยู่ใน Run จริง จึงจะลดความแปรปรวนได้)</p>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 8 -->
+<section class="module" id="m8">
+  <div class="kicker">บทที่ 8 &middot; Section 3.4</div>
+  <h2>นำ Variance Components มาออกแบบ Routine Assay Format และคำนวณ Critical Fold Difference</h2>
+  <p class="lead">เมื่อรู้ค่า Var(Run) และ Var(Error) จากการทำ Validation เราสามารถทำนายความแปรปรวนของ Reportable Value ล่วงหน้าได้สำหรับรูปแบบการทดสอบต่างๆ (ทำ <b>k</b> รอบอิสระ รอบละ <b>n</b> ชุด) เพื่อเลือกรูปแบบที่คุ้มค่าและแม่นยำพอ</p>
+
+  <div class="panel reveal">
+    <div class="panel-head"><h3>เครื่องคำนวณ Format Variability และ Critical Fold Difference</h3><span class="src">Section 3.4, Table 8</span></div>
+    <div class="formula">Format Variability = 100 &middot; (e<sup>&radic;(Var(Run)/k + Var(Error)/(n&middot;k))</sup> &minus; 1) %</div>
+    <svg id="fmtCmpSvg" viewBox="0 0 880 158" style="margin-top:10px" role="img" aria-label="แผนภาพเปรียบเทียบการเพิ่มจำนวน Run อิสระกับชุดซ้ำ และไม้บรรทัด Critical Fold Difference"></svg>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <div class="ctrl"><label for="fVr">Var(Run) ระหว่าง Run</label><input type="range" id="fVr" min="0" max="0.01" step="0.000001" value="0.002723"><output id="fVrO"></output></div>
+        <div class="ctrl"><label for="fVe">Var(Error) ภายใน Run</label><input type="range" id="fVe" min="0" max="0.01" step="0.000001" value="0.002172"><output id="fVeO"></output></div>
+        <div class="ctrl"><label for="fK">จำนวน Run อิสระ (k)</label><input type="range" id="fK" min="1" max="8" step="1" value="3"><output id="fKO"></output></div>
+        <div class="ctrl"><label for="fN">จำนวนชุดซ้ำต่อ Run (n)</label><input type="range" id="fN" min="1" max="8" step="1" value="1"><output id="fNO"></output></div>
+        <div class="btnrow"><button class="btn sec" id="fReset" type="button">ใช้ค่าเฉลี่ย USP Table 6</button></div>
+        <div class="grid3" style="gap:10px;margin-top:6px">
+          <div class="stat"><div class="l">Format Var.</div><div class="v" id="fVal"></div></div>
+          <div class="stat"><div class="l">CFD (Same runs)</div><div class="v" id="fCfd1"></div></div>
+          <div class="stat"><div class="l">CFD (Diff. runs)</div><div class="v" id="fCfd2"></div></div>
+        </div>
+      </div>
+      <div>
+        <svg id="fSvg" viewBox="0 0 440 230" role="img" aria-label="กราฟลดลงของ Format Variability เมื่อเพิ่มจำนวน Run k"></svg>
+        <div style="overflow-x:auto;margin-top:8px"><table class="t" id="t8Table"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 9 -->
+<section class="module" id="m9">
+  <div class="kicker">บทที่ 9 &middot; Sections 2.6 และ 3.5</div>
+  <h2>หลังจบ Validation: ติดตามด้วย SPC, ยืนยันค่า IP และ Revalidate เมื่อมีการเปลี่ยนแปลงสำคัญ</h2>
+  <p class="lead">เมื่อนำวิธีไปใช้งานจริง ต้องติดตามพฤติกรรมของวิธีอย่างต่อเนื่องด้วย Statistical Process Control (SPC) chart สำหรับพารามิเตอร์ที่เหมาะสมของ Standard curve และค่าความแรงของ QC sample เพื่อตรวจจับการเลื่อน (shift) หรือการไหล (drift) ให้ได้ตั้งแต่เนิ่นๆ หากพบแนวโน้มผิดปกติต้องสืบหาสาเหตุ</p>
+  <div class="panel reveal">
+    <div class="panel-head"><h3>จำลอง SPC Chart ของ Positive Control</h3><span class="src">Section 2.6 (ข้อมูลจำลอง)</span></div>
+    <p class="small">กราฟจำลองค่า ln potency ของ Positive Control โดยตั้งขอบควบคุม &plusmn;3 SD จากค่า IP ตัวอย่าง (7.2% GCV) เริ่มต้นด้วย baseline 15 assay ที่อยู่ในเกณฑ์ควบคุม บท &lt;1033&gt; ไม่ได้บังคับ run rules ตายตัว แต่ในเดโมนี้จะแจ้งเตือนเมื่อมีจุดหลุดขอบ &plusmn;3 SD หรือมี 8 จุดติดกันอยู่ด้านเดียวของเส้นกลาง ลองกดจำลองการเปลี่ยน Reagent lot (+6% shift) แล้วรันเพิ่ม 40 assays เพื่อดูการจับสัญญาณ</p>
+    <svg id="spcSvg" viewBox="0 0 900 260" role="img" aria-label="Control chart แสดงแนวโน้มความแรงของ Positive Control"></svg>
+    <div class="btnrow">
+      <button class="btn" id="spcRun" type="button">รันเพิ่ม 40 assays</button>
+      <button class="btn sec" id="spcShift" type="button">จำลองเปลี่ยน Reagent lot (+6% shift)</button>
+      <button class="btn sec" id="spcClear" type="button">ล้างกราฟ</button>
+    </div>
+    <div id="spcMsg" class="small" aria-live="polite"></div>
+  </div>
+  <div class="grid2 reveal">
+    <div class="panel" style="margin:0">
+      <h3>การยืนยันค่า Intermediate Precision ภายหลัง</h3>
+      <p class="small">ค่า IP ที่ได้ตอน Validation มีความไม่แน่นอนสูงเพราะจำนวน Run ที่ทำยังมีน้อย เมื่อใช้งานจริงไปสักระยะจนมีข้อมูลมากพอ (ครอบคลุมการเปลี่ยน Analyst, Reagent lot หลัก และ Cell prep ใหม่ๆ) ควรนำผลของ Positive Control (ที่เตรียมและทดสอบแบบเดียวกับ Test sample) มาคำนวณยืนยันหรืออัปเดตค่า IP หากต่างจากเดิมมากให้ทำเอกสารแก้ไขเพิ่มเติม (amendment) แนบ Validation Report</p>
+    </div>
+    <div class="panel" style="margin:0">
+      <h3>Revalidation และ Bridging Study</h3>
+      <p class="small">ต้อง Revalidate ทุกครั้งที่มีการเปลี่ยนแปลงสำคัญต่อวิธี เช่น เปลี่ยนเทคโนโลยี หรือเปลี่ยนระบบการอ่านผล (readout) สามารถทำได้ทั้งแบบทำ Validation ใหม่ทั้งหมด หรือทำ <b>Bridging study</b> เปรียบเทียบวิธีเดิมกับวิธีที่ปรับปรุง โดยใช้เกณฑ์ยอมรับแบบ <b>Equivalence test</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 10 -->
+<section class="module" id="m10">
+  <div class="kicker">บทที่ 10 &middot; แบบทดสอบความเข้าใจ</div>
+  <h2>คำถาม 12 ข้อ เช็กความแม่นยำตามเนื้อหา USP &lt;1033&gt;</h2>
+  <p class="lead">คลิกเลือกคำตอบเพื่อดูเฉลยพร้อมเลข Section อ้างอิงใน USP &lt;1033&gt; ระบบจะบันทึกคะแนนไว้ในเบราว์เซอร์</p>
+  <div id="quiz"></div>
+  <div class="panel" id="quizScore"></div>
+</section>
+
+<footer>
+  <p>แหล่งอ้างอิง: USP-NF General Chapter &lt;1033&gt; Biological Assay Validation (DOI 10.31003/USPNF_M912_01_01), ฉบับ "Currently Official on 18-Oct-2026" บทเรียนนี้เรียบเรียงเพื่อการเรียนรู้และฝึกอบรม ในการปฏิบัติงานจริงให้ยึดข้อความตามฉบับทางการเป็นหลัก การอ้างอิงถึง &lt;1032&gt;, &lt;1034&gt;, &lt;1010&gt; และ &lt;1225&gt; ยึดตามที่ระบุในบท</p>
+  <p>การตรวจสอบความถูกต้อง (QC): ตัวเลขทุกค่าใน USP Tables 1 และ 3 ถึง 8 คำนวณใหม่จาก Table 4 ด้วยเอนจินอิสระ 2 ชุด (หน้าเว็บนี้และสคริปต์ Python) ดูรายละเอียดใน qc/QC_REPORT.md</p>
+  <pre id="selftest" class="small mono" hidden></pre>
+</footer>
+</div>
+</main>
+</div>
+</div>
+
+<script id="engine">
+/* Statistics engine: pure functions, no DOM. Tested by qc/qc_engine.mjs against USP-printed values. */
+(function (root) {
+  "use strict";
+  const T4 = {
+    "0.50": [[0.5215,0.4532,0.5667,0.5054,0.5222,0.5179,0.5314,0.5112],[0.5026,0.4497,0.5581,0.5350,0.5017,0.5077,0.5411,0.5488]],
+    "0.71": [[0.7558,0.6689,0.6843,0.7050,0.6991,0.7463,0.6928,0.7400],[0.7082,0.6182,0.8217,0.7143,0.6421,0.6877,0.7688,0.7399]],
+    "1.00": [[1.1052,0.9774,1.1527,0.9901,1.0890,1.0314,1.1459,1.0273],[1.1551,0.8774,1.1074,1.0391,0.9233,1.0318,1.1184,1.0730]],
+    "1.41": [[1.5220,1.2811,1.5262,1.4476,1.4199,1.3471,1.4662,1.5035],[1.5164,1.3285,1.5584,1.4184,1.4025,1.4255,1.5495,1.5422]],
+    "2.00": [[2.3529,1.8883,2.3501,2.2906,2.2402,2.1364,2.3711,2.0420],[2.2307,1.9813,2.4013,2.1725,2.0966,2.1497,2.1708,2.3126]]
+  };
+  const LEVELS = ["0.50", "0.71", "1.00", "1.41", "2.00"];
+  const ANALYST = [1, 1, 2, 2, 1, 1, 2, 2];
+  const LOT = [1, 1, 1, 1, 2, 2, 2, 2];
+  const T9 = [["Var(Media Lot)", 0.0000], ["Var(Analyst)", 0.0014], ["Var(Analyst*Media Lot)", 0.0000], ["Var(Run(Analyst*Media Lot))", 0.0019], ["Var(Error)", 0.0022]];
+
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) * (v - m), 0) / (a.length - 1)); };
+
+  function lnGamma(x) {
+    const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    let y = x, tmp = x + 5.5; tmp -= (x + 0.5) * Math.log(tmp);
+    let ser = 1.000000000190015; for (let j = 0; j < 6; j++) ser += c[j] / ++y;
+    return -tmp + Math.log(2.5066282746310005 * ser / x);
+  }
+  function betacf(a, b, x) {
+    const FPMIN = 1e-300; let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+    if (Math.abs(d) < FPMIN) d = FPMIN; d = 1 / d; let h = d;
+    for (let m = 1; m <= 300; m++) {
+      const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN; c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN; d = 1 / d; h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN; c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN; d = 1 / d;
+      const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-16) break;
+    }
+    return h;
+  }
+  function betai(a, b, x) {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    const bt = Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+    return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+  }
+  function tCdf(t, df) { const p = 0.5 * betai(df / 2, 0.5, df / (df + t * t)); return t > 0 ? 1 - p : p; }
+  function tUpper(alpha, df) {
+    let lo = 0, hi = 1000;
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (1 - tCdf(mid, df) > alpha) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  function gammq(a, x) {
+    if (x <= 0) return 1;
+    const gln = lnGamma(a);
+    if (x < a + 1) { let ap = a, sum = 1 / a, del = sum; for (let n = 0; n < 500; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; } return 1 - sum * Math.exp(-x + a * Math.log(x) - gln); }
+    let b = x + 1 - a, c = 1 / 1e-300, d = 1 / b, h = d;
+    for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; }
+    return Math.exp(-x + a * Math.log(x) - gln) * h;
+  }
+  function normCdf(z) { const q = 0.5 * gammq(0.5, z * z / 2); return z < 0 ? q : 1 - q; }
+  const gcv = sdLog => 100 * (Math.exp(sdLog) - 1);
+
+  function anova(rows) {
+    const k = rows[0].length, n = rows.length;
+    const y = rows.map(r => r.map(Math.log));
+    const runMeans = []; for (let j = 0; j < k; j++) { let s = 0; for (let i = 0; i < n; i++) s += y[i][j]; runMeans.push(s / n); }
+    const grand = mean(runMeans);
+    let ssRun = 0, ssErr = 0;
+    for (let j = 0; j < k; j++) { ssRun += n * (runMeans[j] - grand) ** 2; for (let i = 0; i < n; i++) ssErr += (y[i][j] - runMeans[j]) ** 2; }
+    const dfRun = k - 1, dfErr = k * (n - 1), msRun = ssRun / dfRun, msErr = ssErr / dfErr;
+    const varRun = Math.max((msRun - msErr) / n, 0), varErr = msErr;
+    return { k, n, dfRun, dfErr, ssRun, ssErr, ssTot: ssRun + ssErr, msRun, msErr, varRun, varErr, ip: 100 * (Math.exp(Math.sqrt(varRun + varErr)) - 1), runMeans };
+  }
+  function relAcc(rows, target, conf) {
+    const a = anova(rows), x = a.runMeans, n = x.length, m = mean(x), s = sd(x);
+    const t = tUpper((1 - (conf || 0.9)) / 2, n - 1), hw = t * s / Math.sqrt(n), lt = Math.log(target);
+    return { n, avg: m, sd: s, t, lo: m - hw, hi: m + hw, potency: Math.exp(m), potLo: Math.exp(m - hw), potHi: Math.exp(m + hw),
+      rb: 100 * (Math.exp(m - lt) - 1), rbLo: 100 * (Math.exp(m - hw - lt) - 1), rbHi: 100 * (Math.exp(m + hw - lt) - 1), gcv: gcv(s) };
+  }
+  function summary(values, target, conf) {
+    const l = values.map(Math.log), n = l.length, m = mean(l), s = sd(l), t = tUpper((1 - (conf || 0.9)) / 2, n - 1), hw = t * s / Math.sqrt(n), lt = Math.log(target);
+    return { n, avg: m, sd: s, t, lo: m - hw, hi: m + hw, gm: Math.exp(m), rb: 100 * (Math.exp(m - lt) - 1), gcv: gcv(s),
+      rbLo: 100 * (Math.exp(m - hw - lt) - 1), rbHi: 100 * (Math.exp(m + hw - lt) - 1) };
+  }
+  function allLevels() {
+    const out = {}; LEVELS.forEach(L => { out[L] = { anova: anova(T4[L]), ra: relAcc(T4[L], parseFloat(L), 0.9) }; });
+    const vr = mean(LEVELS.map(L => out[L].anova.varRun)), ve = mean(LEVELS.map(L => out[L].anova.varErr));
+    const vrs = LEVELS.map(L => out[L].anova.varRun), ves = LEVELS.map(L => out[L].anova.varErr);
+    return { levels: out, avgVarRun: vr, avgVarErr: ve, ip: 100 * (Math.exp(Math.sqrt(vr + ve)) - 1),
+      ratioRun: Math.max(...vrs) / Math.min(...vrs), ratioErr: Math.max(...ves) / Math.min(...ves) };
+  }
+  function trend() {
+    const xs = [], ys = [];
+    LEVELS.forEach(L => anova(T4[L]).runMeans.forEach(v => { xs.push(Math.log(parseFloat(L))); ys.push(v); }));
+    const mx = mean(xs), my = mean(ys); let sxy = 0, sxx = 0; xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; });
+    const b = sxy / sxx, a = my - b * mx; let sse = 0; xs.forEach((x, i) => { sse += (ys[i] - a - b * x) ** 2; });
+    const se = Math.sqrt(sse / (xs.length - 2) / sxx), t = tUpper(0.05, xs.length - 2);
+    return { slope: b, intercept: a, lo: b - t * se, hi: b + t * se, n: xs.length };
+  }
+  const formatVar = (vr, ve, k, n) => 100 * (Math.exp(Math.sqrt(vr / k + ve / (n * k))) - 1);
+  const cfdSame = (vr, ve, k, n) => Math.exp(2 * Math.sqrt(vr / k + ve / (n * k)));
+  const cfdDiff = (vr, ve, k, n) => Math.exp(2 * Math.sqrt(2 * (vr / k + ve / (n * k))));
+  function cpm(o) {
+    const sRA2 = Math.log(1 + o.ip / 100) ** 2 / o.k, rb = Math.log(1 + o.rb / 100), sp = Math.log(1 + (o.prodGcv || 0) / 100);
+    const sEff = Math.sqrt(sp * sp + rb * rb + sRA2), c = (Math.log(o.usl) - Math.log(o.lsl)) / (6 * sEff);
+    return { cpm: c, sEff, sRA2, oos: 2 * normCdf(-3 * c) };
+  }
+  function sampleSizeAt(ipGcv, thetaPct, alpha, beta, df) {
+    const s = Math.log(1 + ipGcv / 100), th = Math.log(1 + thetaPct / 100), ta = tUpper(alpha, df), tb = tUpper(beta / 2, df);
+    return { value: (ta + tb) ** 2 * s * s / (th * th), ta, tb, s, th };
+  }
+  function sampleSizeIter(ipGcv, thetaPct, alpha, beta) {
+    for (let n = 3; n <= 1000; n++) if (sampleSizeAt(ipGcv, thetaPct, alpha, beta, n - 1).value <= n) return n;
+    return Infinity;
+  }
+  function geomLevels(lo, hi, n) { const a = Math.log(lo), b = Math.log(hi); return Array.from({ length: n }, (_, i) => Math.exp(a + (b - a) * i / (n - 1))); }
+
+  root.USP1033 = { T4, T9, LEVELS, ANALYST, LOT, mean, sd, tCdf, tUpper, normCdf, gcv, anova, relAcc, summary, allLevels, trend,
+    formatVar, cfdSame, cfdDiff, cpm, sampleSizeAt, sampleSizeIter, geomLevels };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+
+<script id="ui">
+(function () {
+"use strict";
+const U = window.USP1033, A = U.allLevels();
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+const NS = "http://www.w3.org/2000/svg";
+const app = $("#app");
+const C = { std: "#1B5E8A", test: "#A8620A", pass: "#2A7B6F", fail: "#C44536", caution: "#9A6B00", ink: "#16222F", muted: "#5F6B78", hair: "#E0DDD5", band: "#F0EEE9", light: "#9CC3E0" };
+let motionOn = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!motionOn) app.classList.add("nomotion");
+const pct = (v, d = 2) => (v >= 0 ? "" : "\u2212") + Math.abs(v).toFixed(d) + "%";
+const sgn = (v, d) => (v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(d);
+
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const clear = n => { while (n.firstChild) n.removeChild(n.firstChild); return n; };
+const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) * (r1 - r0) / (d1 - d0);
+function tween(from, to, ms, step, done) {
+  if (!motionOn) { step(to); if (done) done(); return; }
+  const t0 = performance.now();
+  (function fr(now) { const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3); step(from + (to - from) * e); if (p < 1) requestAnimationFrame(fr); else if (done) done(); })(t0);
+}
+function bindRange(id, fmt, cb) {
+  const i = $("#" + id), o = $("#" + id + "O") || $("#" + id + "o");
+  const upd = () => { if (o) o.textContent = fmt(+i.value); cb(); };
+  i.addEventListener("input", upd); return upd;
+}
+
+/* ---------- navigation and progress ---------- */
+const MODS = [["m1", "ขอบเขตและ Parallelism"], ["m2", "4 พารามิเตอร์และสูตร IP"], ["m3", "Protocol และ DOE"], ["m4", "Log scale และ %GCV"], ["m5", "Equivalence test"],
+  ["m6", "Cpm และจำนวน Run"], ["m7", "ตัวอย่าง USP Table 4"], ["m8", "Format และ CFD"], ["m9", "SPC และ Revalidation"], ["m10", "แบบทดสอบ 12 ข้อ"]];
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("usp1033_th_" + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("usp1033_th_" + k, JSON.stringify(v)); } catch (e) {} } };
+let visited = new Set(store.get("visited", []));
+const nav = $("#nav");
+MODS.forEach(([id, label], i) => {
+  const a = document.createElement("a"); a.href = "#" + id; a.dataset.id = id;
+  a.innerHTML = `<span class="dot">${i + 1}</span><span class="lbl">${label}</span>`; nav.appendChild(a);
+});
+function renderProgress() {
+  $$("#nav a").forEach(a => a.classList.toggle("done", visited.has(a.dataset.id)));
+  $("#progBar").style.width = (visited.size / MODS.length * 100) + "%";
+  $("#progTxt").textContent = `เรียนไปแล้ว ${visited.size} จาก ${MODS.length} บท`;
+}
+const secObs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { visited.add(e.target.id); store.set("visited", [...visited]); renderProgress();
+    $$("#nav a").forEach(a => a.classList.toggle("active", a.dataset.id === e.target.id)); }
+}), { rootMargin: "-40% 0px -55% 0px" });
+MODS.forEach(([id]) => secObs.observe(document.getElementById(id)));
+renderProgress();
+const revObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); revObs.unobserve(e.target); } }), { threshold: 0.12 });
+$$(".reveal").forEach(n => revObs.observe(n));
+$("#motionBtn").addEventListener("click", () => {
+  motionOn = !motionOn; app.classList.toggle("nomotion", !motionOn);
+  $("#motionBtn").textContent = motionOn ? "หยุดแอนิเมชัน" : "เล่นแอนิเมชันต่อ";
+  if (motionOn) heroLoop(); else heroDraw(Math.log10(1.41));
+});
+$("#motionBtn").textContent = motionOn ? "หยุดแอนิเมชัน" : "เล่นแอนิเมชันต่อ";
+$("#resetBtn").addEventListener("click", () => { visited = new Set(); store.set("visited", []); quizState = {}; store.set("quiz", {}); renderProgress(); renderQuiz(); });
+
+/* ---------- hero motion graphic ---------- */
+const hs = $("#heroSvg"), HX = lin(-2.2, 2.2, 40, 440), HY = lin(0, 1, 280, 30);
+const logistic = (x, c, b) => 1 / (1 + Math.exp(-b * (x - c)));
+function curvePath(fn, x0, x1, X, Y) { let d = ""; for (let i = 0; i <= 120; i++) { const x = x0 + (x1 - x0) * i / 120; d += (i ? "L" : "M") + X(x).toFixed(1) + "," + Y(fn(x)).toFixed(1); } return d; }
+const DOSES = [-1.75, -1.25, -0.75, -0.25, 0.25, 0.75, 1.25, 1.75];
+el("line", { x1: 40, y1: 280, x2: 440, y2: 280, stroke: "#3A4A5C" }, hs);
+el("line", { x1: 40, y1: 30, x2: 40, y2: 280, stroke: "#3A4A5C" }, hs);
+el("text", { x: 440, y: 300, "text-anchor": "end" }, hs, "log dose");
+el("text", { x: 44, y: 24 }, hs, "response");
+const stdPath = el("path", { d: curvePath(x => logistic(x, 0, 2.6), -2.2, 2.2, HX, HY), fill: "none", stroke: "#6FA8D6", "stroke-width": 2.5, class: "draw", style: "--len:520" }, hs);
+const testPath = el("path", { fill: "none", stroke: "#E0A040", "stroke-width": 2.5 }, hs);
+DOSES.forEach(x => el("circle", { cx: HX(x), cy: HY(logistic(x, 0, 2.6)), r: 4, fill: "#6FA8D6" }, hs));
+const testPts = DOSES.map(() => el("rect", { width: 7, height: 7, fill: "#E0A040" }, hs));
+const ec50line = el("line", { stroke: "#F4F1EA", "stroke-width": 1.5, "marker-end": "url(#arr)" }, hs);
+const defs = el("defs", {}, hs); const mk = el("marker", { id: "arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
+el("path", { d: "M0,0 L10,5 L0,10 z", fill: "#F4F1EA" }, mk);
+ec50line.setAttribute("marker-start", "url(#arr)");
+const shiftLbl = el("text", { "text-anchor": "middle", style: "fill:#F4F1EA" }, hs);
+el("text", { x: 325, y: 125, style: "fill:#6FA8D6" }, hs, "Standard");
+const testLbl = el("text", { style: "fill:#E0A040" }, hs, "Test");
+setTimeout(() => stdPath.classList.add("in"), 80);
+function heroDraw(s) {
+  testPath.setAttribute("d", curvePath(x => logistic(x, -s, 2.6), -2.2, 2.2, HX, HY));
+  DOSES.forEach((x, i) => { const y = logistic(x, -s, 2.6); testPts[i].setAttribute("x", HX(x) - 3.5); testPts[i].setAttribute("y", HY(y) - 3.5); });
+  const y = HY(0.5); ec50line.setAttribute("x1", HX(0)); ec50line.setAttribute("x2", HX(-s)); ec50line.setAttribute("y1", y); ec50line.setAttribute("y2", y);
+  ec50line.style.opacity = Math.abs(s) < 0.04 ? 0 : 1;
+  shiftLbl.setAttribute("x", (HX(0) + HX(-s)) / 2); shiftLbl.setAttribute("y", y - 14); shiftLbl.textContent = Math.abs(s) < 0.08 ? "" : "log RP";
+  testLbl.setAttribute("x", Math.max(54, HX(-s) - 72)); testLbl.setAttribute("y", HY(0.86));
+  const rp = Math.pow(10, s);
+  $("#heroReadout").textContent = `Relative Potency = ${rp.toFixed(2)}  (${(rp * 100).toFixed(0)}% ของ Standard)`;
+}
+let heroRAF = 0;
+function heroLoop() {
+  cancelAnimationFrame(heroRAF); const t0 = performance.now();
+  (function fr(now) { if (!motionOn) return; const t = (now - t0) / 1000; heroDraw(0.42 * Math.sin(t * 0.55)); heroRAF = requestAnimationFrame(fr); })(t0);
+}
+if (motionOn) heroLoop(); else heroDraw(Math.log10(1.41));
+
+/* ---------- module 1: parallelism ---------- */
+const ps = $("#parSvg");
+function drawPar() {
+  clear(ps);
+  const mode = $("#pMode").value, lr = +$("#pRP").value, rp = Math.exp(lr), r = +$("#pSlope").value;
+  const lab = $("label[for=pSlope]");
+  if (mode === "4pl") {
+    lab.textContent = "อัตราส่วน Slope (Test/Std)"; $("#pSlopeo").textContent = r.toFixed(2);
+    const X = lin(-2, 2, 40, 425), Y = lin(0, 1, 250, 20);
+    el("line", { x1: 40, y1: 250, x2: 425, y2: 250, stroke: C.hair }, ps); el("line", { x1: 40, y1: 20, x2: 40, y2: 250, stroke: C.hair }, ps);
+    el("text", { x: 425, y: 270, "text-anchor": "end", fill: C.muted, "font-size": 11, "font-family": "Consolas" }, ps, "log10 dose");
+    const b = 2.4, cT = -lr / Math.LN10;
+    el("path", { d: curvePath(x => logistic(x, 0, b), -2, 2, X, Y), fill: "none", stroke: C.std, "stroke-width": 2.5 }, ps);
+    el("path", { d: curvePath(x => logistic(x, cT, b * r), -2, 2, X, Y), fill: "none", stroke: C.test, "stroke-width": 2.5, "stroke-dasharray": Math.abs(r - 1) > 0.03 ? "6 4" : "none" }, ps);
+    const imp = [0.2, 0.5, 0.8].map(q => { const xs = -Math.log(1 / q - 1) / b, xt = cT - Math.log(1 / q - 1) / (b * r);
+      const yy = Y(q); el("line", { x1: X(xs), x2: X(xt), y1: yy, y2: yy, stroke: C.ink, "stroke-width": 1.2 }, ps);
+      el("text", { x: Math.max(X(xs), X(xt)) + 6, y: yy + 4, "font-size": 11, "font-family": "Consolas", fill: C.ink }, ps, "RP " + Math.pow(10, xs - xt).toFixed(2));
+      return Math.pow(10, xs - xt); });
+    const parallel = Math.abs(r - 1) <= 0.03;
+    $("#pRPo").textContent = rp.toFixed(2);
+    $("#parVerdict").innerHTML = parallel ? `<span class="verdict pass">กราฟขนานกัน: ระยะเลื่อนเดียว RP = ${rp.toFixed(2)}</span>` :
+      `<span class="verdict fail">กราฟไม่ขนาน: ค่า RP แกว่งจาก ${Math.min(...imp).toFixed(2)} ถึง ${Math.max(...imp).toFixed(2)}</span>`;
+    $("#parNote").textContent = "เส้นแนวนอนวัดระยะห่าง log-dose ระหว่างสองกราฟที่ระดับการตอบสนอง 20%, 50% และ 80% หากขนานกันจริงทั้ง 3 จุดจะได้ RP เท่ากัน";
+  } else {
+    lab.textContent = "จุดตัดแกน Y ที่ต่างกัน"; const off = (r - 1) * 0.4; $("#pSlopeo").textContent = sgn(off, 2);
+    const X = lin(0, 1, 40, 425), Y = lin(0, 1.2, 250, 20);
+    el("line", { x1: 40, y1: 250, x2: 425, y2: 250, stroke: C.hair }, ps); el("line", { x1: 40, y1: 20, x2: 40, y2: 250, stroke: C.hair }, ps);
+    el("text", { x: 425, y: 270, "text-anchor": "end", fill: C.muted, "font-size": 11, "font-family": "Consolas" }, ps, "dose (linear)");
+    const a = 0.1, bS = 0.6, rpc = Math.min(rp, 1.8);
+    el("path", { d: curvePath(x => a + bS * x, 0, 1, X, Y), fill: "none", stroke: C.std, "stroke-width": 2.5 }, ps);
+    el("path", { d: curvePath(x => Math.min(1.2, a + off + bS * rpc * x), 0, 1, X, Y), fill: "none", stroke: C.test, "stroke-width": 2.5 }, ps);
+    el("circle", { cx: X(0), cy: Y(a), r: 4, fill: C.ink }, ps);
+    $("#pRPo").textContent = rpc.toFixed(2);
+    const ok = Math.abs(off) < 0.012;
+    $("#parVerdict").innerHTML = ok ? `<span class="verdict pass">จุดตัดร่วมกัน: RP = อัตราส่วนความชัน = ${rpc.toFixed(2)}</span>` : `<span class="verdict fail">จุดตัดแกน Y ไม่ตรงกัน: ผิดเงื่อนไข Slope-ratio</span>`;
+    $("#parNote").textContent = "ใน Slope-ratio bioassay เส้นของ Standard และ Test ต้องเป็นเส้นตรง ผ่านจุดตัดแกน Y เดียวกัน และต่างกันเฉพาะความชัน";
+  }
+}
+["pRP", "pSlope"].forEach(id => $("#" + id).addEventListener("input", drawPar));
+$("#pMode").addEventListener("change", drawPar); drawPar();
+
+/* ---------- module 1: why compare to standard (animated 2-day drift) ---------- */
+function drawWhyStd() {
+  const svg = clear($("#whyStdSvg")), d2 = +$("#whyDrift").value / 100;
+  $("#whyDriftO").textContent = Math.round(d2 * 100) + "%";
+  const panels = [
+    { x0: 25, x1: 410, amp: 1.0, title: "วันที่ 1: เซลล์ตอบสนองปกติ (100%)" },
+    { x0: 470, x1: 855, amp: d2, title: `วันที่ 2: สัญญาณเซลล์เปลี่ยน (${Math.round(d2 * 100)}%)` }
+  ];
+  const shift = Math.log10(2);
+  panels.forEach(p => {
+    const X = lin(-2, 2, p.x0 + 36, p.x1 - 12), Y = lin(0, 1.3, 152, 30);
+    el("rect", { x: p.x0, y: 6, width: p.x1 - p.x0, height: 172, rx: 8, fill: "#FAF9F6", stroke: C.hair }, svg);
+    el("text", { x: p.x0 + 12, y: 24, "font-size": 12, "font-weight": 600, fill: C.ink }, svg, p.title);
+    el("line", { x1: p.x0 + 36, x2: p.x1 - 12, y1: 152, y2: 152, stroke: C.hair }, svg);
+    el("line", { x1: p.x0 + 36, x2: p.x0 + 36, y1: 32, y2: 152, stroke: C.hair }, svg);
+    el("path", { d: curvePath(x => p.amp * logistic(x, 0, 2.6), -2, 2, X, Y), fill: "none", stroke: C.std, "stroke-width": 2.4 }, svg);
+    el("path", { d: curvePath(x => p.amp * logistic(x, -shift, 2.6), -2, 2, X, Y), fill: "none", stroke: C.test, "stroke-width": 2.4 }, svg);
+    const ym = Y(p.amp * 0.5), xs = X(0), xt = X(-shift);
+    el("line", { x1: xt, x2: xs, y1: ym, y2: ym, stroke: C.pass, "stroke-width": 2.2 }, svg);
+    [xt, xs].forEach(xx => el("line", { x1: xx, x2: xx, y1: ym - 5, y2: ym + 5, stroke: C.pass, "stroke-width": 2 }, svg));
+    el("rect", { x: p.x1 - 124, y: 120, width: 108, height: 24, rx: 4, fill: C.pass }, svg);
+    el("text", { x: p.x1 - 70, y: 136, "text-anchor": "middle", "font-size": 11.5, "font-family": "Consolas", fill: "#fff", "font-weight": 600 }, svg, "RP = 2.00");
+    el("text", { x: p.x0 + 44, y: 168, "font-size": 10.5, fill: C.muted }, svg, "Test เลื่อนซ้าย (ใช้โดสครึ่งหนึ่ง = แรง 2 เท่า)");
+  });
+  el("text", { x: 440, y: 98, "text-anchor": "middle", "font-size": 18, fill: C.muted }, svg, "\u2192");
+}
+$("#whyDrift").addEventListener("input", drawWhyStd);
+drawWhyStd();
+
+/* ---------- module 2: interactive Intermediate Precision visual machine ---------- */
+let ipWalkTimer = null;
+function drawIpLab(hiStep) {
+  const vr = +$("#ipVr").value, ve = +$("#ipVe").value;
+  $("#ipVrO").textContent = vr.toFixed(6); $("#ipVeO").textContent = ve.toFixed(6);
+  const tot = vr + ve, sdTot = Math.sqrt(tot), ip = 100 * (Math.exp(sdTot) - 1);
+  const k3 = U.formatVar(vr, ve, 3, 1);
+  const svg = clear($("#ipLabSvg"));
+  el("text", { x: 18, y: 20, "font-size": 12, "font-weight": 700, fill: C.ink }, svg, "ภาพจริงในห้องแล็บ QC: ความแปรปรวน 2 ชั้น (3 Runs, รอบละ 2 Replicates)");
+  const X = lin(-0.24, 0.24, 205, 855);
+  el("line", { x1: X(0), x2: X(0), y1: 30, y2: 158, stroke: C.hair, "stroke-dasharray": "4 3", "stroke-width": 1.5 }, svg);
+  el("text", { x: X(0), y: 173, "text-anchor": "middle", "font-size": 10.5, "font-family": "Consolas", fill: C.muted }, svg, "เป้าหมายจริง ln(RP) = 0");
+  [-0.2, -0.1, 0.1, 0.2].forEach(t => el("text", { x: X(t), y: 173, "text-anchor": "middle", "font-size": 10, "font-family": "Consolas", fill: C.muted }, svg, (t > 0 ? "+" : "\u2212") + Math.abs(t).toFixed(1)));
+  const sInter = Math.sqrt(vr), sIntra = Math.sqrt(ve);
+  const runs = [
+    { lbl: "Run 1 (วันที่ 1, Analyst A)", y: 55, mu: -0.95 * sInter },
+    { lbl: "Run 2 (วันที่ 2, Analyst B)", y: 95, mu: 1.05 * sInter },
+    { lbl: "Run 3 (วันที่ 3, Lot 2)", y: 135, mu: -0.10 * sInter }
+  ];
+  const xMin = X(Math.max(-0.22, Math.min(...runs.map(r => r.mu)))), xMax = X(Math.min(0.22, Math.max(...runs.map(r => r.mu))));
+  if (xMax - xMin > 8) {
+    el("line", { x1: xMin, x2: xMax, y1: 34, y2: 34, stroke: C.std, "stroke-width": 2 }, svg);
+    el("line", { x1: xMin, x2: xMin, y1: 30, y2: 40, stroke: C.std, "stroke-width": 2 }, svg);
+    el("line", { x1: xMax, x2: xMax, y1: 30, y2: 40, stroke: C.std, "stroke-width": 2 }, svg);
+    el("text", { x: (xMin + xMax) / 2, y: 29, "text-anchor": "middle", "font-size": 10.5, "font-family": "Consolas", fill: C.std, "font-weight": 600 }, svg, "\u03c3\u00b2_Inter (ระหว่าง Run)");
+  }
+  runs.forEach((r, idx) => {
+    el("text", { x: 18, y: r.y + 4, "font-size": 11.5, fill: C.body }, svg, r.lbl);
+    el("line", { x1: 205, x2: 855, y1: r.y, y2: r.y, stroke: "#EEEAE2", "stroke-width": 1.5 }, svg);
+    const xm = X(Math.max(-0.22, Math.min(0.22, r.mu)));
+    const x1 = X(Math.max(-0.23, Math.min(0.23, r.mu - 0.85 * sIntra)));
+    const x2 = X(Math.max(-0.23, Math.min(0.23, r.mu + 0.85 * sIntra)));
+    el("line", { x1: X(0), x2: xm, y1: r.y, y2: r.y, stroke: C.std, "stroke-width": 3, opacity: 0.45 }, svg);
+    el("line", { x1, x2, y1: r.y, y2: r.y, stroke: "#5B96C4", "stroke-width": 3 }, svg);
+    el("rect", { x: xm - 2, y: r.y - 9, width: 4, height: 18, rx: 1, fill: C.std }, svg);
+    [x1, x2].forEach(xd => el("circle", { cx: xd, cy: r.y, r: 5.5, fill: C.test, stroke: "#fff", "stroke-width": 1.5 }, svg));
+    if (idx === 1 && x2 - x1 > 10) {
+      el("text", { x: Math.min(785, x2 + 8), y: r.y + 4, "font-size": 10.5, "font-family": "Consolas", fill: C.test, "font-weight": 600 }, svg, "\u03c3\u00b2_Intra (ใน Run)");
+    }
+  });
+  const box = (x, w, step, title) => {
+    const active = hiStep === step;
+    el("rect", { x, y: 192, width: w, height: 142, rx: 10, fill: active ? "#EEF4F9" : "#FAF9F6", stroke: active ? C.std : C.hair, "stroke-width": active ? 2 : 1 }, svg);
+    el("text", { x: x + 14, y: 214, "font-size": 12, "font-weight": 700, fill: active ? C.std : C.ink }, svg, title);
+  };
+  box(18, 258, 1, "1. บวก Variance (สเกล ln\u00b2)");
+  const bw = 230, wInter = tot > 0 ? bw * vr / tot : 0, wIntra = tot > 0 ? bw * ve / tot : 0;
+  el("rect", { x: 32, y: 230, width: bw, height: 26, rx: 4, fill: "#EAE6DD" }, svg);
+  const b1 = el("rect", { x: 32, y: 230, width: wInter, height: 26, rx: 3, fill: C.std }, svg);
+  const b2 = el("rect", { x: 32 + wInter, y: 230, width: wIntra, height: 26, rx: 3, fill: C.light }, svg);
+  if (hiStep === 1 && motionOn) { tween(0, wInter, 450, v => b1.setAttribute("width", v)); tween(0, wIntra, 450, v => { b2.setAttribute("x", 32 + wInter); b2.setAttribute("width", v); }); }
+  el("text", { x: 32, y: 274, "font-size": 11, "font-family": "Consolas", fill: C.std }, svg, `Inter: ${vr.toFixed(6)} (${tot > 0 ? Math.round(100 * vr / tot) : 0}%)`);
+  el("text", { x: 32, y: 292, "font-size": 11, "font-family": "Consolas", fill: "#3A6D94" }, svg, `Intra: ${ve.toFixed(6)} (${tot > 0 ? Math.round(100 * ve / tot) : 0}%)`);
+  el("text", { x: 32, y: 316, "font-size": 12, "font-family": "Consolas", fill: C.ink, "font-weight": 700 }, svg, `รวม Var = ${tot.toFixed(6)}`);
+  el("text", { x: 291, y: 268, "text-anchor": "middle", "font-size": 18, fill: C.muted }, svg, "\u2192");
+  box(306, 246, 2, "2. ถอดราก \u2192 SD (สเกล ln)");
+  const bx0 = 324, bx1 = 534, bm = (bx0 + bx1) / 2, sw = Math.min(95, sdTot * 680);
+  let bd = ""; for (let i = 0; i <= 60; i++) { const xx = bx0 + (bx1 - bx0) * i / 60; const z = sw > 1 ? (xx - bm) / (sw * 0.48) : 99; bd += (i ? "L" : "M") + xx.toFixed(1) + "," + (278 - 44 * Math.exp(-0.5 * z * z)).toFixed(1); }
+  el("path", { d: bd, fill: "none", stroke: C.std, "stroke-width": 2 }, svg);
+  el("line", { x1: bm - sw * 0.5, x2: bm + sw * 0.5, y1: 278, y2: 278, stroke: C.test, "stroke-width": 3 }, svg);
+  el("text", { x: 320, y: 300, "font-size": 11.5, "font-family": "Consolas", fill: C.muted }, svg, `\u221a${tot.toFixed(6)}`);
+  el("text", { x: 320, y: 320, "font-size": 13, "font-family": "Consolas", fill: C.ink, "font-weight": 700 }, svg, `SD = ${sdTot.toFixed(5)} (ln RP)`);
+  el("text", { x: 567, y: 268, "text-anchor": "middle", "font-size": 18, fill: C.muted }, svg, "\u2192");
+  box(582, 280, 3, "3. แปลงเป็น %GCV (อ่านแบบแล็บ)");
+  const gx0 = 598, gw = 248, gMax = 16, gx = v => gx0 + Math.min(1, v / gMax) * gw;
+  el("rect", { x: gx0, y: 236, width: gw, height: 22, rx: 4, fill: "#EAE6DD" }, svg);
+  const gcol = ip <= 8 ? C.pass : C.fail;
+  const gb = el("rect", { x: gx0, y: 236, width: gx(ip) - gx0, height: 22, rx: 4, fill: gcol }, svg);
+  if (hiStep === 3 && motionOn) tween(0, gx(ip) - gx0, 500, v => gb.setAttribute("width", v));
+  el("line", { x1: gx(8), x2: gx(8), y1: 228, y2: 266, stroke: C.ink, "stroke-dasharray": "4 3", "stroke-width": 1.5 }, svg);
+  el("text", { x: gx(8), y: 277, "text-anchor": "middle", "font-size": 10, "font-family": "Consolas", fill: C.ink }, svg, "เกณฑ์ 8%");
+  el("text", { x: 598, y: 299, "font-size": 11, "font-family": "Consolas", fill: C.muted }, svg, `100 \u00b7 (e^${sdTot.toFixed(4)} \u2212 1)`);
+  el("text", { x: 598, y: 322, "font-size": 16, "font-family": "Consolas", fill: gcol, "font-weight": 700 }, svg, `IP = ${ip.toFixed(1)}% GCV`);
+
+  const dom = vr > ve * 1.4 ? "ปัญหาหลักอยู่ที่ระหว่าง Run: ควรเทรน Analyst, ทำ Lot qualification หรือเพิ่มจำนวนวัน/Run อิสระ (k)" :
+    ve > vr * 1.4 ? "ปัญหาหลักอยู่ที่ภายใน Run: ควรปรับปรุงการปิเปตต์ การเตรียม dilution หรือผังเพลต" :
+    "ความแปรปรวนระหว่าง Run กับภายใน Run ใกล้เคียงกัน";
+  $("#ipDiag").innerHTML = `<span class="verdict ${ip <= 8 ? "pass" : "fail"}">${ip <= 8 ? "ผ่านเกณฑ์ 8%" : "เกินเกณฑ์ 8%"} (${ip.toFixed(1)}%)</span><span>${dom}</span><span class="mono" style="margin-left:auto">รัน k=3 \u2192 เหลือ ${k3.toFixed(1)}%</span>`;
+}
+["ipVr", "ipVe"].forEach(id => $("#" + id).addEventListener("input", () => { clearInterval(ipWalkTimer); drawIpLab(0); }));
+const IP_PRESETS = { usp: [A.avgVarRun, A.avgVarErr], inter: [0.0064, 0.0006], intra: [0.0005, 0.0058] };
+$$("[data-ip-preset]").forEach(b => b.addEventListener("click", () => { clearInterval(ipWalkTimer); const [vr, ve] = IP_PRESETS[b.dataset.ipPreset]; $("#ipVr").value = vr; $("#ipVe").value = ve; drawIpLab(0); }));
+let ipWalkCur = 0;
+$("#ipWalkBtn").addEventListener("click", () => {
+  clearInterval(ipWalkTimer);
+  if (!motionOn) { ipWalkCur = (ipWalkCur % 3) + 1; drawIpLab(ipWalkCur); $("#ipWalkBtn").textContent = `ขั้นที่ ${ipWalkCur}/3 (คลิกเพื่อดูขั้นถัดไป)`; return; }
+  ipWalkCur = 1; drawIpLab(1); $("#ipWalkBtn").textContent = "กำลังแสดงขั้นที่ 1 จาก 3...";
+  ipWalkTimer = setInterval(() => {
+    ipWalkCur++;
+    if (ipWalkCur > 3) { clearInterval(ipWalkTimer); $("#ipWalkBtn").textContent = "เล่นแอนิเมชันอีกครั้ง (3 ขั้น)"; return; }
+    drawIpLab(ipWalkCur); $("#ipWalkBtn").textContent = ipWalkCur < 3 ? `กำลังแสดงขั้นที่ ${ipWalkCur} จาก 3...` : "เล่นแอนิเมชันอีกครั้ง (3 ขั้น)";
+  }, 1100);
+});
+$("#ipVr").value = A.avgVarRun; $("#ipVe").value = A.avgVarErr; drawIpLab(0);
+
+/* ---------- module 1: vocabulary ---------- */
+const VOCAB = [
+  ["Replicate set", "หรือ Minimal set", "ชุดการเจือจางหลายระดับของ Standard และ Test sample อย่างน้อย 1 ตัวอย่าง โดยมีระบบชีวภาพ (เช่น กลุ่มสัตว์หรือหลุมเซลล์) ในแต่ละระดับความเข้มข้นครบทุกตัวอย่าง เช่น 1 เพลตที่มี Standard + Test ครบทุก dilution"],
+  ["Run", "หน่วยของความแปรปรวนระหว่างรอบ", "ชุดงานทดสอบที่ทำในช่วงเวลาที่คาดว่าความถูกต้อง (trueness) และความเที่ยงของระบบคงที่ ในทางปฏิบัติมักหมายถึงงานของ Analyst 1 คน ในห้องแล็บเดียว เครื่องมือชุดเดียว ภายในช่วงเวลาสั้นๆ (มักเป็น 1 วัน)"],
+  ["Assay", "ชุดข้อมูลสำหรับหาค่าความแรง 1 ครั้ง", "ชุดข้อมูลทั้งหมดที่ใช้ตรวจความคล้ายคลึง (similarity) และประมาณค่าความแรงเทียบกับ Standard สำหรับ Test แต่ละตัวอย่าง โดย 1 Run อาจมีหลาย Assay, 1 Assay หรือเพียงส่วนหนึ่งของ Assay ก็ได้"],
+  ["Reportable value", "ค่าที่จะนำไปเทียบกับ Product Spec", "ค่าสุดท้ายที่รายงานและนำไปตัดสินผลเทียบกับ Product Specification อาจได้จากการรวมผลหลาย Assay เข้าด้วยกัน เช่น ค่าเฉลี่ยเรขาคณิต (GM) ของ 3 Run อิสระ"],
+  ["Block", "กลุ่มหรือเพลตในเชิงสถิติ", "เมื่อแบ่งการทดสอบเป็นกลุ่มที่แต่ละกลุ่มมีตัวอย่างและ dilution ครบ (เช่น 6 ตัวอย่าง ตัวอย่างละ 10 dilution ในหลุมด้านในของ 96-well plate) แต่ละเพลตคือ statistical block ที่ควรรวมอยู่ในแบบจำลองสถิติ (ดูรายละเอียดใน <1032>)"],
+  ["Relative potency", "อัตราส่วนความแรงไร้มิติ", "กำหนดให้ Standard = 1.0 (100%) ความแรงของ Test คืออัตราส่วนจากการเทียบ dose-response curve ของ Test กับ Standard หาก Standard มีค่ากำหนดตามคุณสมบัติอื่น (เช่น ความเข้มข้นโปรตีน) ความแรงของ Test จะเท่ากับ RP คูณค่ากำหนดนั้น"]
+];
+VOCAB.forEach(([t, tag, d]) => { const c = document.createElement("div"); c.className = "vcard"; c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-expanded", "false");
+  c.innerHTML = `<h3>${t}</h3><div class="tag">${tag}</div><div class="def"></div>`; c.querySelector(".def").textContent = d;
+  const tog = () => { c.classList.toggle("open"); c.setAttribute("aria-expanded", c.classList.contains("open")); };
+  c.addEventListener("click", tog); c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } });
+  $("#vocab").appendChild(c); });
+
+/* ---------- module 2: sorting game ---------- */
+const PARAMS = [
+  ["Relative accuracy", "req", "ต้อง Verify แสดงผ่านความชันเท่ากับ 1 ระหว่าง log(Measured RP) กับ log(Known RP) โดยทั่วไปใช้ Dilutional linearity"],
+  ["Specificity", "req", "ต้อง Verify แสดงว่าองค์ประกอบในเมทริกซ์หรือสารที่เกี่ยวข้องกับผลิตภัณฑ์ไม่รบกวนการวัดความแรง"],
+  ["Intermediate precision", "req", "ต้อง Verify ประเมินความแปรปรวนรวมภายใต้เงื่อนไขการทำงานปกติในห้องแล็บเดียว (Analyst, เครื่อง, Reagent lot)"],
+  ["Range", "req", "ต้อง Verify ช่วงความแรงจริงที่ผ่านทั้ง Relative Accuracy และ IP อย่างน้อยต้องครอบคลุม Spec ของผลิตภัณฑ์"],
+  ["Repeatability", "req", "ต้อง Verify โดยถูกรวมอยู่ใน IP แล้ว (บทระบุว่า \"IP (which incorporates repeatability)\")"],
+  ["Linearity", "cond", "ไม่ได้ validate แบบวิธีเคมี ยกเว้นในความหมายของ Relative Accuracy (Dilutional linearity)"],
+  ["Robustness", "cond", "ไม่ใช่ข้อบังคับของ Validation แต่ USP <1033> แนะนำอย่างยิ่งให้ประเมินก่อนเริ่ม Validation (ช่วง Development)"],
+  ["Detection limit (LOD)", "no", "มักไม่เกี่ยวข้องกับ Relative Potency bioassay แต่อาจเกี่ยวข้องกับ ancillary assay (เช่น วิธีนับตัวตอบสนองใน in vivo assay)"],
+  ["Quantitation limit (LOQ)", "no", "มักไม่เกี่ยวข้องกับ Relative Potency bioassay แต่อาจใช้กับ ancillary assay ที่วัดสัญญาณร่วมกับ in vivo potency assay"]
+];
+let selChip = null;
+function buildSort() {
+  const bank = clear($("#chipBank")); $$(".bin .placed").forEach(clear); $("#sortFb").textContent = ""; selChip = null;
+  PARAMS.forEach(([name]) => { const b = document.createElement("button"); b.type = "button"; b.className = "pchip"; b.textContent = name; b.dataset.name = name;
+    b.addEventListener("click", () => { if (b.closest(".bin")) return; $$(".pchip").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); selChip = b; }); bank.appendChild(b); });
+}
+$$(".bin").forEach(bin => bin.addEventListener("click", () => {
+  if (!selChip) { $("#sortFb").textContent = "กรุณาคลิกเลือกพารามิเตอร์ด้านบนก่อนครับ"; return; }
+  const p = PARAMS.find(x => x[0] === selChip.dataset.name), ok = p[1] === bin.dataset.bin;
+  selChip.classList.remove("sel"); selChip.classList.add(ok ? "ok" : "no");
+  if (ok) bin.querySelector(".placed").appendChild(selChip);
+  $("#sortFb").innerHTML = (ok ? `<b style="color:${C.pass}">ถูกต้อง:</b> ` : `<b style="color:${C.fail}">ยังไม่ใช่หมวดนี้:</b> `) + p[2];
+  if (!ok) { const c = selChip; setTimeout(() => c.classList.remove("no"), 900); }
+  selChip = null;
+  if (!$("#chipBank").children.length) $("#sortFb").innerHTML += ` <b>จัดหมวดครบทั้ง 9 พารามิเตอร์แล้ว!</b>`;
+}));
+$("#sortReset").addEventListener("click", buildSort); buildSort();
+
+/* ---------- module 3: checklists ---------- */
+function checklist(host, countEl, items, key) {
+  const st = store.get(key, {}); clear(host);
+  const upd = () => { const n = $$(`#${host.id} input:checked`).length; countEl.textContent = `เช็กแล้ว ${n} จาก ${items.length} รายการ`; };
+  items.forEach((t, i) => { const l = document.createElement("label"); l.className = "check"; const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!st[i];
+    c.addEventListener("change", () => { st[i] = c.checked; store.set(key, st); upd(); }); const s = document.createElement("span"); s.textContent = t; l.append(c, s); host.appendChild(l); });
+  upd();
+}
+checklist($("#protoList"), $("#protoCount"), [
+  "จำนวนและชนิดของตัวอย่างที่จะใช้ศึกษาใน Validation",
+  "แผนการทดลอง (Study design) รวมถึงปัจจัยระหว่าง Run และภายใน Run",
+  "กลยุทธ์การทำซ้ำ (Replication strategy)",
+  "พารามิเตอร์ที่จะ validate พร้อม Target Acceptance Criteria ที่มีเหตุผลรองรับ",
+  "แผนการวิเคราะห์ข้อมูล (Data-analysis plan)",
+  "เกณฑ์ยอมรับระดับ Assay, Run และ Sample (System suitability และ Similarity) กำหนดไว้ก่อนเริ่ม (อาจเป็นค่าชั่วคราวก่อนปรับด้วยข้อมูล Validation)",
+  "แนวทางดำเนินการเมื่อไม่ผ่านเกณฑ์เป้าหมาย (เช่น จำกัด Range หรือปรับ Replication strategy)"], "proto");
+checklist($("#reportList"), $("#reportCount"), [
+  "ข้อสรุปว่าวิธีเหมาะสมกับการใช้งาน (fit for use) หรือระบุมาตรการแก้ไข (เช่น เพิ่มจำนวนซ้ำ)",
+  "ข้อมูลดิบและผลขั้นกลาง รวมถึงค่า Variance components แยกส่วน นอกเหนือจาก IP รวม",
+  "ค่าประมาณพารามิเตอร์ของ Validation แยกรายระดับความแรงและภาพรวม",
+  "บันทึก Deviation จาก Protocol พร้อมเหตุผลรองรับ",
+  "ข้อสรุปและ Follow-up actions (เช่น แก้ไขเกณฑ์ suitability หรือปรับ assay format)",
+  "ทางเลือกเพิ่มเติม: อ้างอิงผล Prevalidation (Robustness) และ Qualification ช่วงพัฒนา"], "report");
+
+/* ---------- module 3: potency levels ---------- */
+function drawLevels() {
+  const lo = +$("#lvLo").value, hi = +$("#lvHi").value, n = +$("#lvN").value, lv = U.geomLevels(lo, hi, n), svg = clear($("#lvSvg"));
+  $("#lvList").textContent = lv.map(v => v.toFixed(2)).join("   ") + `     อัตราส่วนระหว่างระดับ = ${(lv[1] / lv[0]).toFixed(3)}`;
+  $("#lvVerdict").innerHTML = n < 3 ? `<span class="verdict fail">น้อยกว่า 3 ระดับ: ต่ำกว่าขั้นต่ำของ USP</span>` : n < 5 ? `<span class="verdict caution">ผ่านขั้นต่ำ 3 ระดับ แต่ USP แนะนำ 5 ระดับ</span>` : `<span class="verdict pass">${n} ระดับ: เป็นไปตามคำแนะนำ (5 ระดับขึ้นไป)</span>`;
+  const Xl = lin(0, 4, 30, 420), Xg = lin(Math.log(0.2), Math.log(4), 30, 420);
+  [["linear scale", 40, Xl, v => v], ["log scale", 110, Xg, v => Math.log(v)]].forEach(([name, y, X, tr]) => {
+    el("line", { x1: 30, x2: 420, y1: y, y2: y, stroke: C.hair, "stroke-width": 2 }, svg);
+    el("text", { x: 30, y: y - 14, "font-size": 11, fill: C.muted, "font-family": "Consolas" }, svg, name);
+    [0.25, 0.5, 1, 2, 4].forEach(t => { el("line", { x1: X(tr(t)), x2: X(tr(t)), y1: y - 4, y2: y + 4, stroke: C.muted }, svg); el("text", { x: X(tr(t)), y: y + 18, "text-anchor": "middle", "font-size": 10, fill: C.muted, "font-family": "Consolas" }, svg, t); });
+    lv.forEach((v, i) => { const c = el("circle", { cx: X(tr(1)), cy: y, r: 6, fill: C.test, opacity: 0.9 }, svg); tween(X(tr(1)), X(tr(v)), 500 + i * 60, x => c.setAttribute("cx", x)); });
+  });
+}
+["lvLo", "lvHi", "lvN"].forEach(id => bindRange(id, v => id === "lvN" ? v : v.toFixed(2), drawLevels)());
+
+/* ---------- module 3: DOE ---------- */
+let doeView = "full", doeTimer = null;
+const RUNS = [[1, 1, 1], [1, 1, 2], [1, 2, 1], [1, 2, 2], [2, 1, 1], [2, 1, 2], [2, 2, 1], [2, 2, 2]];
+function drawDoe(hl) {
+  const svg = clear($("#doeSvg")), tb = $("#doeTable");
+  if (doeView === "full") {
+    const P = (a, c, r) => [110 + (a - 1) * 190 + (r - 1) * 70, 248 - (c - 1) * 145 - (r - 1) * 48];
+    const edges = []; RUNS.forEach((p, i) => RUNS.forEach((q, j) => { if (j > i && p.reduce((s, v, k) => s + (v !== q[k] ? 1 : 0), 0) === 1) edges.push([p, q]); }));
+    edges.forEach(([p, q]) => { const a = P(...p), b = P(...q); el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: C.hair, "stroke-width": 1.5 }, svg); });
+    RUNS.forEach((p, i) => { const [x, y] = P(...p), on = hl === i, done = hl != null && i < hl;
+      el("circle", { cx: x, cy: y, r: on ? 15 : 12, fill: on ? C.test : done ? C.std : "#fff", stroke: C.std, "stroke-width": 2 }, svg);
+      el("text", { x, y: y + 4, "text-anchor": "middle", "font-size": 11, "font-family": "Consolas", fill: on || done ? "#fff" : C.ink }, svg, i + 1); });
+    el("text", { x: 205, y: 292, "text-anchor": "middle", "font-size": 11, fill: C.muted }, svg, "Analyst 1 \u2192 2");
+    el("text", { x: 14, y: 170, "font-size": 11, fill: C.muted, transform: "rotate(-90 14 170)", "text-anchor": "middle" }, svg, "Cell prep 1 \u2192 2");
+    el("text", { x: 335, y: 20, "font-size": 11, fill: C.muted, "text-anchor": "middle" }, svg, "Reagent lot 1 \u2192 2");
+    tb.innerHTML = "<tr><th class='n'>Run</th><th class='n'>Analyst</th><th class='n'>Cell prep</th><th class='n'>Reagent lot</th></tr>" + RUNS.map((r, i) => `<tr class="${hl === i ? "sel" : ""}"><td class="n">${i + 1}</td><td class="n">${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("");
+    $("#doeNote").textContent = "Full factorial: Analyst ทุกคนทดสอบครบทั้ง 2 Cell prep และ 2 Reagent lot รวม 8 Runs หากมีมากกว่า 3 ปัจจัยสามารถใช้ Fractional factorial เพื่อลดจำนวน Run หรือใช้ Split-unit design (Analyst เป็น whole-plot, Cell prep และ Reagent lot เป็น sub-plot)";
+  } else {
+    const leaves = []; let idx = 0;
+    [1, 2].forEach(a => { const ax = a === 1 ? 105 : 315;
+      el("rect", { x: ax - 40, y: 26, width: 80, height: 28, rx: 5, fill: C.std }, svg); el("text", { x: ax, y: 45, "text-anchor": "middle", fill: "#fff", "font-size": 12 }, svg, "Analyst " + a);
+      [1, 2].forEach(p => { const px = ax + (p === 1 ? -50 : 50);
+        el("line", { x1: ax, y1: 54, x2: px, y2: 120, stroke: C.muted, "stroke-width": 1.5, class: "draw", style: "--len:120" }, svg);
+        el("rect", { x: px - 30, y: 120, width: 60, height: 26, rx: 5, fill: "#fff", stroke: C.std }, svg); el("text", { x: px, y: 138, "text-anchor": "middle", "font-size": 12, fill: C.ink }, svg, "Plate " + p);
+        [1, 2].forEach(r => { const rx = px + (r === 1 ? -20 : 20), on = hl === idx, done = hl != null && idx < hl;
+          el("line", { x1: px, y1: 146, x2: rx, y2: 210, stroke: C.muted, "stroke-width": 1.5, class: "draw", style: "--len:80" }, svg);
+          el("rect", { x: rx - 17, y: 210, width: 34, height: 24, rx: 4, fill: on ? C.test : done ? C.std : "#fff", stroke: C.std }, svg);
+          el("text", { x: rx, y: 226, "text-anchor": "middle", "font-size": 11, fill: on || done ? "#fff" : C.ink }, svg, "R" + r); leaves.push([a, p, r]); idx++; });
+      });
+    });
+    requestAnimationFrame(() => $$("#doeSvg .draw").forEach(n => n.classList.add("in")));
+    el("text", { x: 210, y: 270, "text-anchor": "middle", "font-size": 11, fill: C.muted }, svg, "Replicate ซ้อนใน Plate, Plate ซ้อนใน Analyst");
+    tb.innerHTML = "<tr><th class='n'>Unit</th><th class='n'>Analyst</th><th class='n'>Plate</th><th class='n'>Replicate</th></tr>" + leaves.map((r, i) => `<tr class="${hl === i ? "sel" : ""}"><td class="n">${i + 1}</td><td class="n">${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("");
+    $("#doeNote").textContent = "Nested design: ช่วยแยก variance components ของระดับ Analyst, ระดับ Plate ภายใน Analyst และระดับ Replicate ภายใน Plate ใช้ได้ทั้งแบบซ้อนชั้น แบบไขว้ หรือผสมกัน";
+  }
+}
+$$("#doeTabs button").forEach(b => b.addEventListener("click", () => { $$("#doeTabs button").forEach(x => x.classList.toggle("on", x === b)); doeView = b.dataset.v; clearInterval(doeTimer); drawDoe(); }));
+$("#doePlay").addEventListener("click", () => { clearInterval(doeTimer); let i = 0; drawDoe(0);
+  doeTimer = setInterval(() => { i++; if (i >= 8) { clearInterval(doeTimer); drawDoe(8); return; } drawDoe(i); }, motionOn ? 650 : 0); });
+drawDoe();
+
+/* ---------- module 4: log transform histogram ---------- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rng = mulberry32(1033), Z = [];
+for (let i = 0; i < 2000; i++) { const u = rng() || 1e-9, v = rng(); const r = Math.sqrt(-2 * Math.log(u)); Z.push(r * Math.cos(2 * Math.PI * v), r * Math.sin(2 * Math.PI * v)); }
+let logView = false, histCur = null;
+function histo(sdv, isLog) {
+  const NB = 36, vals = Z.map(z => isLog ? sdv * z : Math.exp(sdv * z));
+  const lo = isLog ? -4 * sdv : 0, hi = isLog ? 4 * sdv : Math.exp(3 * sdv);
+  const h = new Array(NB).fill(0); vals.forEach(v => { const b = Math.floor((v - lo) / (hi - lo) * NB); if (b >= 0 && b < NB) h[b]++; });
+  const mx = Math.max(...h); return { h: h.map(x => x / mx), lo, hi };
+}
+function drawHist(H, sdv, isLog) {
+  const svg = clear($("#lnSvg")), X = lin(H.lo, H.hi, 30, 425), bw = (425 - 30) / H.h.length;
+  el("line", { x1: 30, x2: 425, y1: 200, y2: 200, stroke: C.hair }, svg);
+  H.h.forEach((v, i) => el("rect", { x: 30 + i * bw + 0.5, y: 200 - v * 152, width: bw - 1, height: v * 152, fill: isLog ? C.std : C.test, opacity: 0.85 }, svg));
+  const gm = isLog ? 0 : 1; const gx = X(gm);
+  el("line", { x1: gx, x2: gx, y1: 34, y2: 200, stroke: C.ink, "stroke-dasharray": "4 3" }, svg);
+  el("text", { x: Math.min(gx + 5, 290), y: 24, "font-size": 11, "font-family": "Consolas", fill: C.ink }, svg, isLog ? "mean ln RP = 0" : "GM = 1.00");
+  [0, 0.25, 0.5, 0.75, 1].forEach(p => { const v = H.lo + (H.hi - H.lo) * p; el("text", { x: X(v), y: 216, "text-anchor": "middle", "font-size": 10, "font-family": "Consolas", fill: C.muted }, svg, v.toFixed(2)); });
+  el("text", { x: 425, y: 234, "text-anchor": "end", "font-size": 11, fill: C.muted }, svg, isLog ? "ln(RP): สมมาตรและ SD คงที่" : "Relative Potency: เบ้ขวา");
+}
+function updHist(animate) {
+  const sdv = +$("#lnSd").value, target = histo(sdv, logView);
+  $("#lnGcv").textContent = U.gcv(sdv).toFixed(1) + "%";
+  $("#lnCv").textContent = (100 * Math.sqrt(Math.exp(sdv * sdv) - 1)).toFixed(1) + "%";
+  if (!animate || !histCur) { histCur = target; drawHist(target, sdv, logView); return; }
+  const from = histCur;
+  tween(0, 1, 700, p => { const H = { h: from.h.map((v, i) => v + (target.h[i] - v) * p), lo: from.lo + (target.lo - from.lo) * p, hi: from.hi + (target.hi - from.hi) * p }; drawHist(H, sdv, p > 0.5 ? logView : !logView); histCur = H; }, () => { histCur = target; drawHist(target, sdv, logView); });
+}
+bindRange("lnSd", v => v.toFixed(2), () => updHist(false))();
+$("#lnToggle").addEventListener("click", () => { logView = !logView; $("#lnToggle").textContent = logView ? "กลับไปดูสเกลเดิม" : "ใส่ Log transform"; updHist(true); });
+
+/* ---------- module 4: Table 1 calculator ---------- */
+const T1DEF = U.anova(U.T4["1.00"]).runMeans.map(v => Math.exp(v).toFixed(4));
+function buildT1() {
+  const tb = $("#t1Table"); tb.innerHTML = "<tr><th class='n'>Run</th><th class='n'>RP</th><th class='n'>ln RP</th></tr>";
+  T1DEF.forEach((v, i) => { const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="n">${i + 1}</td><td class="n"><input type="number" step="0.0001" min="0.0001" value="${v}" aria-label="RP run ${i + 1}" data-t1="${i}"></td><td class="n" id="t1ln${i}"></td>`; tb.appendChild(tr); });
+  $$("[data-t1]").forEach(i => i.addEventListener("input", calcT1));
+}
+function calcT1() {
+  const vals = $$("[data-t1]").map(i => parseFloat(i.value)), tgt = parseFloat($("#t1Target").value);
+  if (vals.some(v => !(v > 0)) || !(tgt > 0) || vals.length < 2) { $("#t1Work").textContent = "กรุณากรอกค่าบวกทุกช่อง"; return; }
+  vals.forEach((v, i) => { $("#t1ln" + i).textContent = sgn(Math.log(v), 4); });
+  const s = U.summary(vals, tgt, 0.9);
+  $("#t1GM").textContent = s.gm.toFixed(4); $("#t1RB").textContent = pct(s.rb); $("#t1GCV").textContent = s.gcv.toFixed(1) + "%";
+  $("#t1CI").textContent = `${pct(s.rbLo)} ถึง ${pct(s.rbHi)}`;
+  $("#t1Work").innerHTML = `ค่าเฉลี่ย ln = ${sgn(s.avg, 4)}, SD = ${s.sd.toFixed(4)}, n = ${s.n}<br>GM = e<sup>${sgn(s.avg, 4)}</sup> = ${s.gm.toFixed(4)}; RB = 100 &middot; (${s.gm.toFixed(4)} / ${tgt.toFixed(2)} &minus; 1) = ${pct(s.rb)}<br>%GCV = 100 &middot; (e<sup>${s.sd.toFixed(4)}</sup> &minus; 1) = ${s.gcv.toFixed(1)}%<br>CI<sub>ln</sub> = ${sgn(s.avg, 4)} &plusmn; ${s.t.toFixed(2)} &middot; ${s.sd.toFixed(4)}/&radic;${s.n} = (${sgn(s.lo, 4)}, ${sgn(s.hi, 4)})`;
+}
+buildT1(); $("#t1Target").addEventListener("input", calcT1);
+$("#t1Reset").addEventListener("click", () => { $$("[data-t1]").forEach((i, k) => { i.value = T1DEF[k]; }); $("#t1Target").value = "1.00"; calcT1(); });
+calcT1();
+
+/* ---------- module 5: equivalence ---------- */
+const eqS = $("#eqSvg"), EY = lin(-20, 20, 280, 20);
+const eqCur = { lo: 0, hi: 0, est: 0, lim: 12 };
+function eqRender(v) {
+  clear(eqS); const ual = v.lim, lal = 100 * (1 / (1 + v.lim / 100) - 1);
+  el("rect", { x: 40, y: EY(ual), width: 380, height: EY(lal) - EY(ual), fill: C.pass, opacity: 0.09 }, eqS);
+  [[ual, "UAL " + pct(ual, 1)], [lal, "LAL " + pct(lal, 1)]].forEach(([y, t]) => { el("line", { x1: 40, x2: 420, y1: EY(y), y2: EY(y), stroke: C.pass, "stroke-dasharray": "7 5", "stroke-width": 1.5 }, eqS);
+    el("text", { x: 44, y: EY(y) - 5, "font-size": 11, "font-family": "Consolas", fill: C.pass }, eqS, t); });
+  el("line", { x1: 40, x2: 420, y1: EY(0), y2: EY(0), stroke: C.ink }, eqS); el("text", { x: 36, y: EY(0) + 4, "text-anchor": "end", "font-size": 11, "font-family": "Consolas", fill: C.ink }, eqS, "0%");
+  [-20, -10, 10, 20].forEach(t => el("text", { x: 36, y: EY(t) + 4, "text-anchor": "end", "font-size": 10, "font-family": "Consolas", fill: C.muted }, eqS, t + "%"));
+  const inside = v.lo >= lal && v.hi <= ual, col = inside ? C.pass : C.fail, x = 250;
+  const yl = EY(Math.max(-20, v.lo)), yh = EY(Math.min(20, v.hi));
+  el("line", { x1: x, x2: x, y1: yl, y2: yh, stroke: col, "stroke-width": 3 }, eqS);
+  [yl, yh].forEach(y => el("line", { x1: x - 12, x2: x + 12, y1: y, y2: y, stroke: col, "stroke-width": 3 }, eqS));
+  const ye = EY(v.est); el("path", { d: `M${x},${ye - 9} L${x + 9},${ye} L${x},${ye + 9} L${x - 9},${ye} z`, fill: C.ink }, eqS);
+  el("text", { x: x + 20, y: yh + 4, "font-size": 11, "font-family": "Consolas", fill: col }, eqS, pct(v.hi, 1));
+  el("text", { x: x + 20, y: yl + 4, "font-size": 11, "font-family": "Consolas", fill: col }, eqS, pct(v.lo, 1));
+  el("text", { x: x - 20, y: ye + 4, "text-anchor": "end", "font-size": 11, "font-family": "Consolas", fill: C.ink }, eqS, "est. " + pct(v.est, 1));
+}
+function eqUpdate() {
+  const est = +$("#eqEst").value, hw = +$("#eqHw").value, lim = +$("#eqLim").value;
+  $("#eqEstO").textContent = pct(est, 2); $("#eqHwO").textContent = "\u00b1" + hw.toFixed(2) + "%"; $("#eqLimO").textContent = "\u00b1" + lim.toFixed(1) + "%";
+  const le = Math.log(1 + est / 100), lh = Math.log(1 + hw / 100), lo = 100 * (Math.exp(le - lh) - 1), hi = 100 * (Math.exp(le + lh) - 1);
+  const ual = lim, lal = 100 * (1 / (1 + lim / 100) - 1), inside = lo >= lal && hi <= ual, sig = lo > 0 || hi < 0;
+  $("#eqSig").innerHTML = sig ? `<span class="verdict neutral">ต่างอย่างมีนัยสำคัญ</span>` : `<span class="verdict neutral">ไม่ต่างอย่างมีนัยสำคัญ</span>`;
+  $("#eqEqv").innerHTML = inside ? `<span class="verdict pass">ผ่านเกณฑ์ (Conforms)</span>` : `<span class="verdict fail">ยังไม่ผ่านเกณฑ์</span>`;
+  $("#eqExplain").textContent = !sig && !inside ? "แบบ Scenario a: ช่วง CI คร่อม 0% ทำให้ t-test บอกว่าไม่ต่าง แต่ปลาย CI ทะลุขอบเกณฑ์ แปลว่า bias จริงอาจเกินเกณฑ์ได้ จึงห้ามรับผลนี้" :
+    !sig && inside ? "แบบ Scenario b: ช่วง CI ทั้งหมดอยู่ภายในขอบเกณฑ์ พิสูจน์ความผ่านเกณฑ์ได้สมบูรณ์" :
+    sig && inside ? "แบบ Scenario c: แม้ bias จะต่างจาก 0% อย่างมีนัยสำคัญทางสถิติ แต่ขนาด bias เล็กมากและช่วง CI ทั้งหมดอยู่ในเกณฑ์ จึงถือว่าผ่านและยอมรับได้" :
+    "ช่วง CI ไม่คร่อม 0% และทะลุขอบเกณฑ์ แปลว่ามี bias จริงและมีโอกาสเกินเกณฑ์ที่ยอมรับได้";
+  const from = { ...eqCur }, to = { lo, hi, est, lim };
+  tween(0, 1, 450, p => { const v = {}; for (const k in to) v[k] = from[k] + (to[k] - from[k]) * p; Object.assign(eqCur, v); eqRender(v); });
+  drawMirror(lim);
+}
+function drawMirror(lim) {
+  const svg = clear($("#mirrorSvg")), f = 1 + lim / 100, inv = 1 / f, lal = 100 * (inv - 1);
+  const cx = 440, span = 290;
+  el("text", { x: 18, y: 24, "font-size": 11.5, "font-weight": 600, fill: C.ink }, svg, "สเกลอัตราส่วน / Log (สมมาตร)");
+  el("line", { x1: cx - span, x2: cx + span, y1: 38, y2: 38, stroke: C.pass, "stroke-width": 3 }, svg);
+  [[cx - span, `\u00f7${f.toFixed(2)} = ${inv.toFixed(3)}`], [cx, "1.00 (เป้าหมาย)"], [cx + span, `\u00d7${f.toFixed(2)} = ${f.toFixed(3)}`]].forEach(([x, t]) => {
+    el("circle", { cx: x, cy: 38, r: 5, fill: x === cx ? C.ink : C.pass }, svg);
+    el("text", { x, y: 56, "text-anchor": "middle", "font-size": 11, "font-family": "Consolas", fill: x === cx ? C.ink : C.pass }, svg, t);
+  });
+  el("text", { x: 18, y: 86, "font-size": 11.5, "font-weight": 600, fill: C.ink }, svg, "สเกลเปอร์เซ็นต์ RB (ไม่สมมาตร)");
+  const leftW = span * Math.abs(lal) / lim;
+  el("line", { x1: cx - leftW, x2: cx + span, y1: 98, y2: 98, stroke: C.test, "stroke-width": 3 }, svg);
+  [[cx - leftW, pct(lal, 1)], [cx, "0%"], [cx + span, "+" + lim.toFixed(1) + "%"]].forEach(([x, t]) => {
+    el("circle", { cx: x, cy: 98, r: 5, fill: x === cx ? C.ink : C.test }, svg);
+    el("text", { x, y: 115, "text-anchor": "middle", "font-size": 11, "font-family": "Consolas", fill: x === cx ? C.ink : C.test }, svg, t);
+  });
+}
+["eqEst", "eqHw", "eqLim"].forEach(id => $("#" + id).addEventListener("input", eqUpdate));
+const EQP = { a: [5, 9.5, 12], b: [4, 6, 12], c: [3, 1.4, 12], usp: [+A.levels["1.00"].ra.rb.toFixed(2), +(100 * (Math.exp(A.levels["1.00"].ra.hi - A.levels["1.00"].ra.avg) - 1)).toFixed(2), 12] };
+$$("[data-eq]").forEach(b => b.addEventListener("click", () => { const [e, h, l] = EQP[b.dataset.eq]; $("#eqEst").value = e; $("#eqHw").value = h; $("#eqLim").value = l; eqUpdate(); }));
+eqUpdate();
+
+/* ---------- module 6: Cpm ---------- */
+function cpmUpdate() {
+  const o = { lsl: +$("#cLsl").value, usl: +$("#cUsl").value, ip: +$("#cIp").value, rb: +$("#cRb").value, k: +$("#cK").value, prodGcv: +$("#cProd").value };
+  const r = U.cpm(o);
+  $("#cCpm").textContent = r.cpm.toFixed(2);
+  $("#cOos").textContent = r.oos >= 0.001 ? (100 * r.oos).toFixed(2) + "%" : (100 * r.oos).toExponential(1) + "%";
+  const onein = r.oos > 0 ? Math.round(1 / r.oos) : Infinity;
+  $("#cVerdict").innerHTML = (r.cpm >= 1.3 ? `<span class="verdict pass">Cpm &ge; 1.3</span>` : `<span class="verdict fail">Cpm &lt; 1.3</span>`) + " " +
+    (r.oos < 0.01 ? `<span class="verdict pass">P(OOS) &lt; 1%</span>` : `<span class="verdict fail">P(OOS) &ge; 1%</span>`) +
+    `<div class="small muted" style="margin-top:6px">โอกาสเกิด OOS ประมาณ 1 ใน ${onein.toLocaleString("en-US")} ครั้ง สำหรับ Lot ที่ความแรงอยู่ตรงกลาง Spec</div>`;
+  const svg = clear($("#cSvg")), lo = Math.log(0.35), hi = Math.log(2.8), X = lin(lo, hi, 20, 425), Y = lin(0, 1, 165, 20);
+  const mu = (Math.log(o.lsl) + Math.log(o.usl)) / 2, s = r.sEff, dens = x => Math.exp(-0.5 * ((x - mu) / s) ** 2);
+  const pathFor = (a, b) => { let d = `M${X(a)},${Y(0)}`; for (let i = 0; i <= 80; i++) { const x = a + (b - a) * i / 80; d += `L${X(x).toFixed(1)},${Y(dens(x)).toFixed(1)}`; } return d + `L${X(b)},${Y(0)}z`; };
+  el("path", { d: pathFor(lo, Math.log(o.lsl)), fill: C.fail, opacity: 0.6 }, svg);
+  el("path", { d: pathFor(Math.log(o.usl), hi), fill: C.fail, opacity: 0.6 }, svg);
+  el("path", { d: pathFor(Math.log(o.lsl), Math.log(o.usl)), fill: C.std, opacity: 0.18 }, svg);
+  let d = ""; for (let i = 0; i <= 160; i++) { const x = lo + (hi - lo) * i / 160; d += (i ? "L" : "M") + X(x).toFixed(1) + "," + Y(dens(x)).toFixed(1); }
+  el("path", { d, fill: "none", stroke: C.std, "stroke-width": 2 }, svg);
+  el("line", { x1: 20, x2: 425, y1: Y(0), y2: Y(0), stroke: C.hair }, svg);
+  [[o.lsl, "LSL"], [o.usl, "USL"]].forEach(([v, t]) => { el("line", { x1: X(Math.log(v)), x2: X(Math.log(v)), y1: 15, y2: Y(0), stroke: C.ink, "stroke-width": 1.5 }, svg);
+    el("text", { x: X(Math.log(v)), y: 12, "text-anchor": "middle", "font-size": 11, "font-family": "Consolas", fill: C.ink }, svg, `${t} ${v.toFixed(2)}`); });
+  [0.5, 1, 2].forEach(v => el("text", { x: X(Math.log(v)), y: 182, "text-anchor": "middle", "font-size": 10, "font-family": "Consolas", fill: C.muted }, svg, v.toFixed(1)));
+  el("text", { x: 425, y: 196, "text-anchor": "end", "font-size": 10, fill: C.muted }, svg, "potency (log axis)");
+  drawCpmAnat(o, r);
+}
+function drawCpmAnat(o, r) {
+  const svg = clear($("#cpmAnatSvg")), specW = Math.log(o.usl) - Math.log(o.lsl), foot = 6 * r.sEff;
+  const maxL = Math.max(specW, foot, 0.2) * 1.12, x0 = 212, bw = 610, sc = v => bw * v / maxL;
+  const vProd = Math.log(1 + o.prodGcv / 100) ** 2, vRb = Math.log(1 + o.rb / 100) ** 2, vRa = r.sRA2, vTot = vProd + vRb + vRa || 1;
+  el("text", { x: 12, y: 31, "font-size": 12, "font-weight": 600, fill: C.ink }, svg, "ความกว้าง Spec (ln USL \u2212 ln LSL)");
+  el("rect", { x: x0, y: 15, width: sc(specW), height: 22, rx: 4, fill: C.ink }, svg);
+  el("text", { x: x0 + sc(specW) + 8, y: 30, "font-size": 11, "font-family": "Consolas", fill: C.ink }, svg, specW.toFixed(3));
+  el("text", { x: 12, y: 69, "font-size": 12, "font-weight": 600, fill: C.ink }, svg, "พื้นที่ 6\u03c3 (Prod + Bias + Assay)");
+  const fW = sc(foot), wP = fW * vProd / vTot, wB = fW * vRb / vTot, wA = fW * vRa / vTot;
+  el("rect", { x: x0, y: 53, width: wP, height: 22, fill: "#9AA4AE" }, svg);
+  el("rect", { x: x0 + wP, y: 53, width: wB, height: 22, fill: C.test }, svg);
+  el("rect", { x: x0 + wP + wB, y: 53, width: wA, height: 22, fill: C.std }, svg);
+  el("text", { x: Math.min(835, x0 + fW + 8), y: 68, "font-size": 11, "font-family": "Consolas", fill: foot <= specW ? C.pass : C.fail, "font-weight": 600 }, svg, foot.toFixed(3));
+  el("line", { x1: x0 + sc(specW), x2: x0 + sc(specW), y1: 12, y2: 80, stroke: C.ink, "stroke-dasharray": "4 3" }, svg);
+  [[212, C.test, `Bias RB\u00b2 (${Math.round(100 * vRb / vTot)}%)`], [375, C.std, `Assay \u03c3\u00b2_RA (${Math.round(100 * vRa / vTot)}%)`], [545, "#9AA4AE", `Product (${Math.round(100 * vProd / vTot)}%)`]].forEach(([x, col, t]) => {
+    el("rect", { x, y: 92, width: 11, height: 11, rx: 2, fill: col }, svg);
+    el("text", { x: x + 16, y: 102, "font-size": 11, "font-family": "Consolas", fill: C.muted }, svg, t);
+  });
+  el("text", { x: 860, y: 102, "text-anchor": "end", "font-size": 11.5, "font-family": "Consolas", fill: C.ink, "font-weight": 600 }, svg, `Cpm = ${specW.toFixed(3)} / ${foot.toFixed(3)} = ${r.cpm.toFixed(2)}`);
+}
+const cpmFmt = { cLsl: v => v.toFixed(2), cUsl: v => v.toFixed(2), cIp: v => v.toFixed(1) + "%", cRb: v => v.toFixed(1) + "%", cK: v => v, cProd: v => v.toFixed(1) + "%" };
+const cpmUpds = Object.keys(cpmFmt).map(id => bindRange(id, cpmFmt[id], cpmUpdate)); cpmUpds.forEach(u => u());
+$$("[data-cpm]").forEach(b => b.addEventListener("click", () => { const [ip, rb] = b.dataset.cpm.split(",").map(Number);
+  $("#cLsl").value = 0.71; $("#cUsl").value = 1.41; $("#cIp").value = ip; $("#cRb").value = rb; $("#cK").value = 3; $("#cProd").value = 0; cpmUpds.forEach(u => u()); }));
+
+/* ---------- module 6: sample size ---------- */
+function nUpdate() {
+  const ip = +$("#nIp").value, th = +$("#nTh").value, a = +$("#nA").value, b = +$("#nB").value;
+  const r7 = U.sampleSizeAt(ip, th, a, b, 7), n = U.sampleSizeIter(ip, th, a, b);
+  $("#nDf7").textContent = r7.value.toFixed(2); $("#nIter").textContent = isFinite(n) ? n + " runs" : "> 1000";
+  $("#nWork").innerHTML = `(${r7.ta.toFixed(2)} + ${r7.tb.toFixed(2)})&sup2; &middot; [ln(${(1 + ip / 100).toFixed(3)})]&sup2; / [ln(${(1 + th / 100).toFixed(3)})]&sup2; = ${r7.value.toFixed(2)}&nbsp;&nbsp;<span class="sub">(ที่ df = 7)</span>`;
+}
+bindRange("nIp", v => v.toFixed(1) + "%", nUpdate); bindRange("nTh", v => v.toFixed(1) + "%", nUpdate);
+["nA", "nB"].forEach(id => $("#" + id).addEventListener("change", nUpdate));
+$("#nIpO").textContent = "8.0%"; $("#nThO").textContent = "12.0%"; nUpdate();
+
+/* ---------- module 7: worked example ---------- */
+const LV = U.LEVELS;
+function drawExPlot() {
+  const svg = clear($("#exPlot")), X = lin(Math.log(0.42), Math.log(2.45), 70, 880), Y = lin(Math.log(0.42), Math.log(2.65), 310, 15);
+  [0.5, 0.71, 1, 1.41, 2].forEach(v => { el("line", { x1: X(Math.log(v)), x2: X(Math.log(v)), y1: 15, y2: 310, stroke: "#EEEAE2" }, svg); el("line", { x1: 70, x2: 880, y1: Y(Math.log(v)), y2: Y(Math.log(v)), stroke: "#EEEAE2" }, svg);
+    el("text", { x: X(Math.log(v)), y: 328, "text-anchor": "middle", "font-size": 11, "font-family": "Consolas", fill: C.muted }, svg, v.toFixed(2));
+    el("text", { x: 62, y: Y(Math.log(v)) + 4, "text-anchor": "end", "font-size": 11, "font-family": "Consolas", fill: C.muted }, svg, v.toFixed(2)); });
+  el("text", { x: 880, y: 300, "text-anchor": "end", "font-size": 11, fill: C.muted }, svg, "target level (log axis)");
+  el("text", { x: 75, y: 26, "font-size": 11, fill: C.muted }, svg, "measured RP (log axis)");
+  const ul = el("line", { x1: X(Math.log(0.42)), y1: Y(Math.log(0.42)), x2: X(Math.log(2.45)), y2: Y(Math.log(2.45)), stroke: C.ink, "stroke-width": 1.5, class: "draw", style: "--len:900" }, svg);
+  let i = 0;
+  LV.forEach(L => U.T4[L].forEach(row => row.forEach((v, j) => {
+    const an = U.ANALYST[j], x = X(Math.log(+L)) + (an === 1 ? -9 : 9), y = Y(Math.log(v));
+    const c = an === 1 ? el("circle", { cx: x, cy: y, r: 4, fill: C.std, opacity: 0.85 }, svg) : el("rect", { x: x - 3.5, y: y - 3.5, width: 7, height: 7, fill: C.test, opacity: 0.85 }, svg);
+    const t = document.createElementNS(NS, "title"); t.textContent = `Level ${L}, Analyst ${an}, Lot ${U.LOT[j]}: RP ${v.toFixed(4)}`; c.appendChild(t);
+    if (motionOn) {
+      if (an === 1) tween(y - 18, y, 420 + (i % 16) * 18, yy => c.setAttribute("cy", yy));
+      else tween(y - 21.5, y - 3.5, 420 + (i % 16) * 18, yy => c.setAttribute("y", yy));
+    }
+    i++;
+  })));
+  requestAnimationFrame(() => ul.classList.add("in"));
+}
+(function buildT4() {
+  let h = `<tr><th>Media lot / Analyst</th>${["1/1", "1/2", "2/1", "2/2"].map(x => `<th class="n" colspan="2">${x}</th>`).join("")}</tr><tr><th>Level \\ Run</th>${[1, 2, 1, 2, 1, 2, 1, 2].map(x => `<th class="n">${x}</th>`).join("")}</tr>`;
+  LV.forEach(L => U.T4[L].forEach(r => { h += `<tr><td class="n">${L}</td>${r.map(v => `<td class="n">${v.toFixed(4)}</td>`).join("")}</tr>`; }));
+  $("#t4Table").innerHTML = h;
+})();
+let ipSel = "0.50";
+function drawIP() {
+  const a = A.levels[ipSel].anova;
+  $("#ipLevelBtns").innerHTML = LV.map(L => `<button class="btn ${L === ipSel ? "" : "sec"}" data-ipl="${L}" type="button">Level ${L}</button>`).join("");
+  $$("[data-ipl]").forEach(b => b.addEventListener("click", () => { ipSel = b.dataset.ipl; drawIP(); }));
+  $("#anovaTable").innerHTML = `<tr><th>Source</th><th class="n">df</th><th class="n">SS</th><th class="n">MS</th><th>Expected MS</th></tr>
+    <tr><td>Run</td><td class="n">${a.dfRun}</td><td class="n">${a.ssRun.toFixed(6)}</td><td class="n">${a.msRun.toFixed(6)}</td><td class="small">Var(Error) + 2 Var(Run)</td></tr>
+    <tr><td>Error</td><td class="n">${a.dfErr}</td><td class="n">${a.ssErr.toFixed(6)}</td><td class="n">${a.msErr.toFixed(6)}</td><td class="small">Var(Error)</td></tr>
+    <tr><td>Corrected total</td><td class="n">${a.dfRun + a.dfErr}</td><td class="n">${a.ssTot.toFixed(6)}</td><td></td><td></td></tr>`;
+  $("#anovaWork").innerHTML = `Var(Error) = MS(Error) = ${a.msErr.toFixed(6)}<br>Var(Run) = (MS(Run) &minus; MS(Error)) / 2 = (${a.msRun.toFixed(6)} &minus; ${a.msErr.toFixed(6)}) / 2 = ${a.varRun.toFixed(6)}<br>IP = 100 &middot; (e<sup>&radic;(${a.varRun.toFixed(6)} + ${a.varErr.toFixed(6)})</sup> &minus; 1) = <b>${a.ip.toFixed(1)}%</b>`;
+  const svg = clear($("#ipSvg")), Y = lin(0, 10, 220, 15), bw = 50;
+  el("line", { x1: 40, x2: 430, y1: Y(0), y2: Y(0), stroke: C.hair }, svg);
+  [0, 2, 4, 6, 8, 10].forEach(t => el("text", { x: 34, y: Y(t) + 4, "text-anchor": "end", "font-size": 10, "font-family": "Consolas", fill: C.muted }, svg, t + "%"));
+  [...LV, "Avg"].forEach((L, i) => {
+    const vr = L === "Avg" ? A.avgVarRun : A.levels[L].anova.varRun, ve = L === "Avg" ? A.avgVarErr : A.levels[L].anova.varErr, ip = 100 * (Math.exp(Math.sqrt(vr + ve)) - 1);
+    const x = 55 + i * 62, hRun = (Y(0) - Y(ip)) * vr / (vr + ve), hErr = (Y(0) - Y(ip)) - hRun, sel = L === ipSel;
+    const r1 = el("rect", { x, width: bw, y: Y(0), height: 0, fill: C.std, opacity: sel || L === "Avg" ? 1 : 0.55 }, svg);
+    const r2 = el("rect", { x, width: bw, y: Y(0), height: 0, fill: C.light, opacity: sel || L === "Avg" ? 1 : 0.55 }, svg);
+    tween(0, 1, 700, p => { r1.setAttribute("y", Y(0) - hRun * p); r1.setAttribute("height", hRun * p); r2.setAttribute("y", Y(0) - (hRun + hErr) * p); r2.setAttribute("height", hErr * p); });
+    el("text", { x: x + bw / 2, y: Y(ip) - 6, "text-anchor": "middle", "font-size": 11, "font-family": "Consolas", fill: ip > 8 ? C.caution : C.ink }, svg, ip.toFixed(1) + "%");
+    el("text", { x: x + bw / 2, y: 240, "text-anchor": "middle", "font-size": 11, "font-family": "Consolas", fill: C.muted }, svg, L);
+  });
+  el("line", { x1: 40, x2: 430, y1: Y(8), y2: Y(8), stroke: C.fail, "stroke-dasharray": "6 4", "stroke-width": 1.5 }, svg);
+  $("#t6Table").innerHTML = `<tr><th>Component</th>${LV.map(L => `<th class="n">${L}</th>`).join("")}<th class="n">Average</th></tr>
+    <tr><td>Var(Run)</td>${LV.map(L => `<td class="n">${A.levels[L].anova.varRun.toFixed(6)}</td>`).join("")}<td class="n">${A.avgVarRun.toFixed(6)}</td></tr>
+    <tr><td>Var(Error)</td>${LV.map(L => `<td class="n">${A.levels[L].anova.varErr.toFixed(6)}</td>`).join("")}<td class="n">${A.avgVarErr.toFixed(6)}</td></tr>
+    <tr><td>Overall IP</td>${LV.map(L => `<td class="n">${A.levels[L].anova.ip.toFixed(1)}%</td>`).join("")}<td class="n"><b>${A.ip.toFixed(1)}%</b></td></tr>`;
+  $("#poolCheck").innerHTML = `<b>รวม (Pool) ความแปรปรวนข้ามระดับได้หรือไม่?</b> กฎของ USP คืออัตราส่วน max/min variance ต้อง <b>&le; 10</b> (ใช้เลข 10 เพราะจำนวน Run ใน validation มีน้อย) ระหว่าง Run: ${Math.max(...LV.map(L => A.levels[L].anova.varRun)).toFixed(6)} / ${Math.min(...LV.map(L => A.levels[L].anova.varRun)).toFixed(6)} = <b>${A.ratioRun.toFixed(1)}</b> ภายใน Run: ${Math.max(...LV.map(L => A.levels[L].anova.varErr)).toFixed(6)} / ${Math.min(...LV.map(L => A.levels[L].anova.varErr)).toFixed(6)} = <b>${A.ratioErr.toFixed(1)}</b> ทั้งคู่ผ่านเกณฑ์ 10 เท่า จึงเฉลี่ยรวมข้ามระดับได้ (exact เพราะเป็น balanced design) ได้ <b>IP รวม = ${A.ip.toFixed(1)}% GCV</b> หากอัตราส่วนเกิน 10 เพราะระดับสุดขอบใดแกว่งมาก ให้ตัดระดับนั้นออกและจำกัด Range`;
+}
+function drawRA() {
+  const lim = +$("#raLim").value, ual = lim, lal = 100 * (1 / (1 + lim / 100) - 1); $("#raLimO").textContent = "\u00b1" + lim.toFixed(1) + "%";
+  const svg = clear($("#raSvg")), X = i => 150 + i * 160, Y = lin(-15, 20, 270, 15);
+  el("rect", { x: 70, width: 810, y: Y(ual), height: Y(lal) - Y(ual), fill: C.pass, opacity: 0.09 }, svg);
+  [[ual, `UAL ${pct(ual, 1)}`], [lal, `LAL ${pct(lal, 1)}`]].forEach(([v, t]) => { el("line", { x1: 70, x2: 880, y1: Y(v), y2: Y(v), stroke: C.pass, "stroke-dasharray": "7 5", "stroke-width": 1.5 }, svg); el("text", { x: 876, y: Y(v) - 5, "text-anchor": "end", "font-size": 11, "font-family": "Consolas", fill: C.pass }, svg, t); });
+  el("line", { x1: 70, x2: 880, y1: Y(0), y2: Y(0), stroke: C.ink }, svg);
+  [-10, 0, 10, 20].forEach(t => el("text", { x: 62, y: Y(t) + 4, "text-anchor": "end", "font-size": 10, "font-family": "Consolas", fill: C.muted }, svg, t + "%"));
+  let rows = "";
+  LV.forEach((L, i) => {
+    const r = A.levels[L].ra, ok = r.rbLo >= lal && r.rbHi <= ual, col = ok ? C.pass : C.fail, x = X(i);
+    const bar = el("line", { x1: x, x2: x, y1: Y(r.rb), y2: Y(r.rb), stroke: col, "stroke-width": 3 }, svg);
+    const c1 = el("line", { x1: x - 12, x2: x + 12, y1: Y(r.rb), y2: Y(r.rb), stroke: col, "stroke-width": 3 }, svg), c2 = el("line", { x1: x - 12, x2: x + 12, y1: Y(r.rb), y2: Y(r.rb), stroke: col, "stroke-width": 3 }, svg);
+    tween(0, 1, 800, p => { const lo = Y(r.rb + (r.rbLo - r.rb) * p), hi = Y(r.rb + (r.rbHi - r.rb) * p); bar.setAttribute("y1", lo); bar.setAttribute("y2", hi); c1.setAttribute("y1", lo); c1.setAttribute("y2", lo); c2.setAttribute("y1", hi); c2.setAttribute("y2", hi); });
+    el("path", { d: `M${x},${Y(r.rb) - 8} L${x + 8},${Y(r.rb)} L${x},${Y(r.rb) + 8} L${x - 8},${Y(r.rb)} z`, fill: C.ink }, svg);
+    el("text", { x, y: 292, "text-anchor": "middle", "font-size": 12, "font-family": "Consolas", fill: C.ink }, svg, "Level " + L);
+    rows += `<tr><td class="n">${L}</td><td class="n">${r.n}</td><td class="n">${sgn(r.avg, 4)} (${sgn(r.lo, 4)}, ${sgn(r.hi, 4)})</td><td class="n">${r.potency.toFixed(2)} (${r.potLo.toFixed(2)}, ${r.potHi.toFixed(2)})</td><td class="n">${pct(r.rb)} (${sgn(r.rbLo, 2)}, ${sgn(r.rbHi, 2)})</td><td>${ok ? '<span class="verdict pass">ผ่าน</span>' : '<span class="verdict fail">ไม่ผ่าน</span>'}</td></tr>`;
+  });
+  $("#t7Table").innerHTML = `<tr><th>Level</th><th class="n">n</th><th class="n">ln potency (90% CI)</th><th class="n">Potency (90% CI)</th><th class="n">Relative bias (90% CI)</th><th>เทียบ &plusmn;${lim}%</th></tr>` + rows;
+  const tr = U.trend();
+  $("#trendBox").innerHTML = `<b>การตรวจแนวโน้ม (Trend) ของ Bias ข้ามระดับ:</b> สังเกตว่า Bias เป็นบวกทุกระดับ ส่วนหนึ่งเพราะทุกระดับทำในชุด Run เดียวกัน หากมีแนวโน้มเอียงขึ้นหรือลงตามความแรง จะทำให้เปรียบเทียบตัวอย่างที่ความแรงต่างกัน (เช่น งาน Stability) คลาดเคลื่อนได้ USP ประเมินว่าไม่ปรากฏ trend ชัดเจนในชุดข้อมูลนี้ และแนะนำว่าสามารถกำหนดเกณฑ์สำหรับความชัน (slope ของ log RP vs log level) ไว้ใน Protocol ได้ (ค่าอ้างอิงแบบ OLS บน 40 ค่าเฉลี่ยราย Run ได้ความชัน ${tr.slope.toFixed(3)} ซึ่งยังไม่ได้ปรับความสัมพันธ์ร่วมภายใน Run การวิเคราะห์จริงควรใช้ Mixed-model)`;
+}
+$("#raLim").addEventListener("input", drawRA);
+function drawRange() {
+  const ipc = +$("#rgIp").value, rbc = +$("#rgRb").value, lal = 100 * (1 / (1 + rbc / 100) - 1);
+  $("#rgIpO").textContent = ipc.toFixed(1) + "%"; $("#rgRbO").textContent = "\u00b1" + rbc.toFixed(1) + "%";
+  const st = LV.map(L => { const r = A.levels[L].ra, a = A.levels[L].anova, raOk = r.rbLo >= lal && r.rbHi <= rbc; return { L, raOk, ipOk: a.ip <= ipc, ip: a.ip, status: !raOk ? "fail" : a.ip <= ipc ? "pass" : "caution" }; });
+  let best = [-1, -1], cur = -1; st.forEach((s, i) => { if (s.status !== "fail") { if (cur < 0) cur = i; if (i - cur > best[1] - best[0]) best = [cur, i]; } else cur = -1; });
+  const svg = clear($("#rgSvg")), X = i => 120 + i * 165;
+  el("line", { x1: 80, x2: 820, y1: 80, y2: 80, stroke: C.hair, "stroke-width": 3 }, svg);
+  if (best[0] >= 0) { const br = el("rect", { x: X(best[0]) - 30, y: 52, width: 0, height: 56, rx: 28, fill: C.pass, opacity: 0.14 }, svg); tween(0, X(best[1]) - X(best[0]) + 60, 700, w => br.setAttribute("width", w)); }
+  st.forEach((s, i) => { const col = s.status === "pass" ? C.pass : s.status === "caution" ? C.caution : C.fail;
+    el("circle", { cx: X(i), cy: 80, r: 16, fill: col }, svg); el("text", { x: X(i), y: 84, "text-anchor": "middle", fill: "#fff", "font-size": 11, "font-family": "Consolas" }, svg, s.L);
+    el("text", { x: X(i), y: 130, "text-anchor": "middle", "font-size": 11, fill: col }, svg, s.status === "fail" ? "RB CI ทะลุเกณฑ์" : s.status === "caution" ? `IP ${s.ip.toFixed(1)}% > ${ipc}%` : "ผ่านทั้งสองเกณฑ์");
+  });
+  const cautions = st.filter((s, i) => s.status === "caution" && i >= best[0] && i <= best[1]);
+  $("#rgVerdict").innerHTML = best[0] < 0 ? `<span class="verdict fail">ไม่มีระดับใดผ่านเกณฑ์ Relative Bias</span>` :
+    `<span class="verdict pass">Range ${st[best[0]].L} ถึง ${st[best[1]].L}</span>` + (best[1] - best[0] + 1 < 3 ? ` <span class="verdict fail">น้อยกว่า 3 ระดับ</span>` : "") +
+    (cautions.length ? ` <span class="verdict caution">IP เกินเกณฑ์ที่ระดับ ${cautions.map(s => s.L).join(", ")}: ต้องมีเหตุผลประกอบ</span>` : "");
+}
+["rgIp", "rgRb"].forEach(id => $("#" + id).addEventListener("input", drawRange));
+function drawReml() {
+  const svg = clear($("#remlSvg")), tot = U.T9.reduce((s, x) => s + x[1], 0), X = lin(0, tot, 40, 860), cols = ["#C9C3B7", C.test, "#E6D3B3", C.std, C.light];
+  let acc = 0;
+  U.T9.forEach(([name, v], i) => { const x0 = X(acc), w = X(acc + v) - X(acc); acc += v;
+    const r = el("rect", { x: x0, y: 40, width: 0, height: 46, fill: cols[i] }, svg); tween(0, w, 700 + i * 120, ww => r.setAttribute("width", ww));
+    const y = 112 + i * 17; el("rect", { x: 40, y: y - 10, width: 12, height: 12, fill: cols[i] }, svg);
+    el("text", { x: 60, y, "font-size": 12, "font-family": "Consolas", fill: C.ink }, svg, `${name.padEnd(28, " ")} ${v.toFixed(4)}   (${(100 * v / tot).toFixed(0)}% ของรวม)`); });
+}
+const EXDRAW = { data: drawExPlot, ip: drawIP, ra: drawRA, range: drawRange, reml: drawReml };
+$$("#exTabs button").forEach(b => b.addEventListener("click", () => { $$("#exTabs button").forEach(x => x.classList.toggle("on", x === b));
+  $$("#m7 .stepview").forEach(v => v.classList.toggle("on", v.dataset.v === b.dataset.v)); EXDRAW[b.dataset.v](); }));
+drawExPlot();
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { drawExPlot(); o.disconnect(); } }), { threshold: 0.2 }).observe($("#exPlot"));
+drawIP(); drawRA(); drawRange(); drawReml();
+
+/* ---------- module 8: format variability ---------- */
+function fmtUpdate() {
+  const vr = +$("#fVr").value, ve = +$("#fVe").value, k = +$("#fK").value, n = +$("#fN").value;
+  $("#fVrO").textContent = vr.toFixed(6); $("#fVeO").textContent = ve.toFixed(6); $("#fKO").textContent = k; $("#fNO").textContent = n;
+  $("#fVal").textContent = U.formatVar(vr, ve, k, n).toFixed(1) + "%";
+  $("#fCfd1").textContent = U.cfdSame(vr, ve, k, n).toFixed(3) + "\u00d7"; $("#fCfd2").textContent = U.cfdDiff(vr, ve, k, n).toFixed(3) + "\u00d7";
+  const svg = clear($("#fSvg")), maxv = Math.max(U.formatVar(vr, ve, 1, 1), 1), X = lin(1, 8, 45, 392), Y = lin(0, maxv * 1.1, 200, 15);
+  el("line", { x1: 45, x2: 392, y1: 200, y2: 200, stroke: C.hair }, svg);
+  for (let kk = 1; kk <= 8; kk++) el("text", { x: X(kk), y: 216, "text-anchor": "middle", "font-size": 10, "font-family": "Consolas", fill: C.muted }, svg, kk);
+  el("text", { x: 392, y: 229, "text-anchor": "end", "font-size": 10, fill: C.muted }, svg, "runs (k)");
+  [0, maxv / 2, maxv].forEach(t => el("text", { x: 40, y: Y(t) + 4, "text-anchor": "end", "font-size": 10, "font-family": "Consolas", fill: C.muted }, svg, t.toFixed(1) + "%"));
+  const sets = [...new Set([1, 2, 6, n])].sort((a, b) => a - b);
+  sets.forEach(nn => { let d = ""; for (let kk = 1; kk <= 8; kk++) d += (kk > 1 ? "L" : "M") + X(kk) + "," + Y(U.formatVar(vr, ve, kk, nn)).toFixed(1);
+    el("path", { d, fill: "none", stroke: nn === n ? C.std : "#C9C3B7", "stroke-width": nn === n ? 2.5 : 1.5 }, svg);
+    el("text", { x: X(8) + 6, y: Y(U.formatVar(vr, ve, 8, nn)) + 4, "font-size": 10, "font-family": "Consolas", fill: nn === n ? C.std : C.muted }, svg, "n=" + nn); });
+  const dot = el("circle", { cx: X(k), cy: Y(U.formatVar(vr, ve, k, n)), r: 7, fill: C.test, stroke: "#fff", "stroke-width": 2 }, svg);
+  if (motionOn) { tween(14, 7, 500, r => dot.setAttribute("r", r)); }
+  const ks = [1, 2, 3, 6], ns = [1, 2, 3, 6];
+  $("#t8Table").innerHTML = `<tr><th class="n">n \\ k</th>${ks.map(x => `<th class="heat">${x}</th>`).join("")}</tr>` + ns.map(nn => `<tr><td class="n">${nn}</td>${ks.map(kk => { const v = U.formatVar(vr, ve, kk, nn); return `<td class="heat" style="background:rgba(27,94,138,${Math.min(0.55, v / maxv * 0.55).toFixed(2)});${kk === k && nn === n ? "outline:2px solid #A8620A;" : ""}">${v.toFixed(1)}%</td>`; }).join("")}</tr>`).join("");
+  drawFmtCmp(vr, ve, k, n);
+}
+function drawFmtCmp(vr, ve, k, n) {
+  const svg = clear($("#fmtCmpSvg"));
+  el("text", { x: 14, y: 20, "font-size": 12, "font-weight": 700, fill: C.ink }, svg, "ทำไมเพิ่มวัน/รอบอิสระ (k) คุ้มกว่าเพิ่มชุดซ้ำ (n)");
+  const rows = [
+    { lbl: "k=1, n=1 (1 ชุด)", kr: 1, nr: 1, y: 40 },
+    { lbl: "k=1, n=6 (6 ชุด)", kr: 1, nr: 6, y: 78 },
+    { lbl: "k=3, n=1 (3 ชุด)", kr: 3, nr: 1, y: 116 }
+  ];
+  const tot1 = vr + ve || 1e-6, x0 = 148, bw = 245;
+  rows.forEach(r => {
+    const a = vr / r.kr, b = ve / (r.kr * r.nr), fv = U.formatVar(vr, ve, r.kr, r.nr);
+    el("text", { x: 14, y: r.y + 15, "font-size": 11.5, "font-family": "Consolas", fill: C.body }, svg, r.lbl);
+    el("rect", { x: x0, y: r.y, width: bw * a / tot1, height: 22, fill: C.std }, svg);
+    el("rect", { x: x0 + bw * a / tot1, y: r.y, width: bw * b / tot1, height: 22, fill: C.light }, svg);
+    el("text", { x: x0 + bw * (a + b) / tot1 + 7, y: r.y + 15, "font-size": 11.5, "font-family": "Consolas", fill: r.kr === 3 ? C.pass : C.ink, "font-weight": 700 }, svg, fv.toFixed(1) + "%");
+  });
+  el("text", { x: 14, y: 152, "font-size": 10.5, fill: C.muted }, svg, "สีน้ำเงินเข้ม = Var(Run)/k (ลดได้เฉพาะเมื่อเพิ่ม k); สีอ่อน = Var(Error)/(n\u00b7k)");
+  el("line", { x1: 468, x2: 468, y1: 12, y2: 148, stroke: C.hair }, svg);
+  const c1 = U.cfdSame(vr, ve, k, n), c2 = U.cfdDiff(vr, ve, k, n);
+  el("text", { x: 486, y: 20, "font-size": 12, "font-weight": 700, fill: C.ink }, svg, `ความต่างขั้นต่ำที่แยกได้ (CFD ที่ k=${k}, n=${n})`);
+  const maxC = Math.max(1.25, c2 * 1.08), CX = lin(1.0, maxC, 505, 845);
+  el("line", { x1: 505, x2: 845, y1: 88, y2: 88, stroke: C.hair, "stroke-width": 3 }, svg);
+  el("circle", { cx: CX(1), cy: 88, r: 5, fill: C.ink }, svg);
+  el("text", { x: CX(1), y: 108, "text-anchor": "middle", "font-size": 10.5, "font-family": "Consolas", fill: C.ink }, svg, "1.00\u00d7");
+  el("line", { x1: CX(c1), x2: CX(c1), y1: 50, y2: 88, stroke: C.std, "stroke-width": 2 }, svg);
+  el("circle", { cx: CX(c1), cy: 88, r: 5, fill: C.std }, svg);
+  el("text", { x: CX(c1), y: 44, "text-anchor": "middle", "font-size": 11, "font-family": "Consolas", fill: C.std, "font-weight": 700 }, svg, `Run เดียวกัน: ${c1.toFixed(3)}\u00d7`);
+  el("line", { x1: CX(c2), x2: CX(c2), y1: 88, y2: 126, stroke: C.test, "stroke-width": 2 }, svg);
+  el("circle", { cx: CX(c2), cy: 88, r: 5, fill: C.test }, svg);
+  el("text", { x: Math.min(810, CX(c2)), y: 141, "text-anchor": "middle", "font-size": 11, "font-family": "Consolas", fill: C.test, "font-weight": 700 }, svg, `คนละ Run (Stability): ${c2.toFixed(3)}\u00d7`);
+  el("text", { x: 486, y: 155, "font-size": 10.5, fill: C.muted }, svg, `หากวัดคนละรอบ ตัวอย่างต้องต่างกัน >${((c2 - 1) * 100).toFixed(1)}% จึงมั่นใจว่าต่างจริง`);
+}
+["fVr", "fVe", "fK", "fN"].forEach(id => $("#" + id).addEventListener("input", fmtUpdate));
+$("#fReset").addEventListener("click", () => { $("#fVr").value = A.avgVarRun; $("#fVe").value = A.avgVarErr; $("#fK").value = 3; $("#fN").value = 1; fmtUpdate(); });
+$("#fVr").value = A.avgVarRun; $("#fVe").value = A.avgVarErr; fmtUpdate();
+
+/* ---------- module 9: SPC (illustrative) ---------- */
+const spcSd = Math.log(1 + A.ip / 100); let spcPts = [], spcShift = 0, spcTimer = null, spcRng = mulberry32(1033);
+function gauss() { const u = spcRng() || 1e-9, v = spcRng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function spcDraw() {
+  const svg = clear($("#spcSvg")), N = Math.max(40, spcPts.length), X = lin(0, N - 1, 60, 880), Y = lin(-4.5 * spcSd, 4.5 * spcSd, 240, 15);
+  [[3, C.fail, "UCL"], [0, C.ink, "CL"], [-3, C.fail, "LCL"]].forEach(([s, col, t]) => { el("line", { x1: 60, x2: 880, y1: Y(s * spcSd), y2: Y(s * spcSd), stroke: col, "stroke-dasharray": s ? "6 4" : "none" }, svg);
+    el("text", { x: 54, y: Y(s * spcSd) + 4, "text-anchor": "end", "font-size": 10, "font-family": "Consolas", fill: col }, svg, `${t} ${Math.exp(s * spcSd).toFixed(3)}`); });
+  let d = ""; spcPts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p.y).toFixed(1); });
+  if (d) el("path", { d, fill: "none", stroke: "#C9C3B7" }, svg);
+  spcPts.forEach((p, i) => el("circle", { cx: X(i), cy: Y(p.y), r: p.flag ? 5.5 : 3.5, fill: p.flag ? C.fail : p.shifted ? C.test : C.std }, svg));
+  const s0 = spcPts.findIndex(p => p.shifted); if (s0 >= 0) { el("line", { x1: X(s0) - 4, x2: X(s0) - 4, y1: 15, y2: 240, stroke: C.test, "stroke-dasharray": "2 3" }, svg); el("text", { x: X(s0), y: 26, "font-size": 10, fill: C.test }, svg, "Reagent lot ใหม่"); }
+}
+function spcAdd() {
+  const y = spcShift + spcSd * gauss(), p = { y, shifted: spcShift !== 0, flag: false }; spcPts.push(p); const i = spcPts.length - 1;
+  if (Math.abs(y) > 3 * spcSd) { p.flag = true; } else if (i >= 7) { const last = spcPts.slice(i - 7, i + 1); if (last.every(q => q.y > 0) || last.every(q => q.y < 0)) p.flag = true; }
+  if (p.flag && !$("#spcMsg").dataset.flagged) { $("#spcMsg").dataset.flagged = 1; $("#spcMsg").innerHTML = `<span class="verdict fail">พบสัญญาณผิดปกติที่ Assay ${i + 1}</span> ${Math.abs(y) > 3 * spcSd ? "ค่าหลุดขอบควบคุม 3 SD" : "พบ 8 จุดติดกันอยู่ด้านเดียวของเส้นกลาง"} ต้องสืบหาสาเหตุ หากการแก้ไขต้องปรับวิธีวิเคราะห์ ให้ทำ Revalidation หรือ Bridging study ด้วย Equivalence test (Section 2.6)`; }
+  spcDraw();
+}
+$("#spcRun").addEventListener("click", () => { clearInterval(spcTimer); let c = 0; spcTimer = setInterval(() => { spcAdd(); if (++c >= 40) clearInterval(spcTimer); }, motionOn ? 70 : 0); });
+$("#spcShift").addEventListener("click", () => { spcShift = Math.log(1.06); $("#spcMsg").innerHTML = "เปิดสถานะ Shift (+6%): Assay ถัดไปจะสูงขึ้นเฉลี่ย 6% กด \"รันเพิ่ม 40 assays\" เพื่อดูการตรวจจับ"; delete $("#spcMsg").dataset.flagged; });
+$("#spcClear").addEventListener("click", () => { clearInterval(spcTimer); spcPts = []; spcShift = 0; spcRng = mulberry32(1033); $("#spcMsg").textContent = ""; delete $("#spcMsg").dataset.flagged; spcDraw(); });
+for (let k = 0; k < 15; k++) spcAdd();
+
+/* ---------- module 10: quiz ---------- */
+const QUIZ = [
+  ["ตลอดทั้งบท USP &lt;1033&gt; คำว่า \"bioassay\" ให้ตีความหมายว่าอะไร?", ["การทดสอบใดๆ ที่ใช้สัตว์ทดลอง", "Relative potency bioassay", "เฉพาะวิธี Ligand-binding assay", "วิธีวิเคราะห์ที่รายงานผลเป็นมวล"], 1, "Section 1: ระบุชัดเจนว่าในส่วนที่เหลือของบทคำว่า \"bioassay\" ให้หมายถึง \"relative potency bioassay\""],
+  ["พารามิเตอร์ใดที่โดยปกติ 'ไม่เกี่ยวข้อง' กับการ validate relative potency bioassay?", ["Relative accuracy", "Specificity", "Quantitation limit (LOQ)", "Range"], 2, "Section 2.4: Detection limit และ Quantitation limit มักไม่เกี่ยวข้องกับ bioassay ที่รายงาน relative potency แต่อาจใช้กับ ancillary assay"],
+  ["USP &lt;1033&gt; กำหนดให้ใช้ระดับความแรง (potency levels) กี่ระดับสำหรับประเมิน Relative accuracy?", ["อย่างน้อย 2 ระดับ", "อย่างน้อย 3 ระดับ และแนะนำ 5 ระดับ", "ต้องเป็น 5 ระดับพอดี", "อย่างน้อย 6 ระดับ"], 1, "Section 2.3: กำหนดขั้นต่ำอย่างน้อย 3 ระดับ และแนะนำ 5 ระดับเพื่อการประเมินที่เชื่อถือได้"],
+  ["Relative accuracy ใน bioassay หมายถึงอะไร?", ["ค่า r\u00b2 ไม่ต่ำกว่า 0.98", "ความชันเท่ากับ 1 (unit slope) ระหว่าง log(Measured RP) กับ log(Known RP)", "จุดตัดแกน Y เป็นศูนย์บนสเกลเชิงเส้น", "%Recovery อยู่ในช่วง 80% ถึง 120%"], 1, "Section 2.4: Relative accuracy หมายถึง unit slope (slope = 1) ระหว่าง log measured relative potency กับ log known relative potency"],
+  ["ผล t-test ของ Relative Bias เทียบกับ 0% ได้ P = 0.40 สรุปผลอย่างไร?", ["Bias ผ่านเกณฑ์ยอมรับแล้ว", "Bias ตกเกณฑ์ยอมรับ", "มีหลักฐานไม่พอจะสรุปว่าต่างจาก 0% แต่ยังไม่ถือว่าผ่านเกณฑ์ต้องใช้ Equivalence test", "ต้องเปลี่ยนไปใช้ 95% CI"], 2, "Section 2.7: P > 0.05 บอกเพียงไม่มีหลักฐานพอจะสรุปว่าต่าง ไม่ได้พิสูจน์ว่าผ่านเกณฑ์ ต้องให้ทั้งช่วง CI อยู่ภายในขอบเกณฑ์ยอมรับ (Equivalence test)"],
+  ["ทำไม USP &lt;1033&gt; จึงใช้ 90% CI แทน 95% CI ในการทำ Equivalence test?", ["เพราะเทียบเท่ากับ Two One-Sided Tests (TOST) ที่ระดับ 5% แต่ละด้าน", "เพราะทำให้ผ่านยากขึ้น", "เพราะ USP บังคับใช้ 90% กับทุกวิธี", "เพราะ 95% CI ใช้บนสเกล log ไม่ได้"], 0, "Section 2.7: การใช้ 90% CI ใน Equivalence test เป็นแนวปฏิบัติมาตรฐานและเทียบเท่ากับ TOST ที่ใช้ในงาน Bioequivalence"],
+  ["สูตรคำนวณ %GCV จาก SD ของ ln(RP) คือข้อใด?", ["100 \u00b7 SD / mean", "100 \u00b7 (e^SD \u2212 1)", "100 \u00b7 SD", "100 \u00b7 \u221a(e^(SD\u00b2) \u2212 1)"], 1, "Section 2.7: %GCV = 100 \u00b7 (e^SD \u2212 1) ส่วนตัวเลือกสุดท้ายคือสูตร %CV ของตัวแปร log-normal บนสเกลเดิม"],
+  ["ใน USP Table 3 (Spec 0.71 ถึง 1.41, k = 3) หาก IP = 8% และ RB = 12% จะได้ค่าใด?", ["Cpm 0.54, P(OOS) 10.5%", "Cpm 0.94, P(OOS) 0.48%", "Cpm 1.55, P(OOS) 0.0003%", "Cpm 1.30, P(OOS) 0.01%"], 1, "Section 3, Table 3: Cpm = 0.94 และ P(OOS) = 2\u00b7\u03a6(\u22123\u00b70.94) = 0.48%"],
+  ["ตัวอย่างในบทใช้เกณฑ์คร่าวๆ (heuristic) ใดเพื่อตรวจว่าสามารถ pool variance ข้ามระดับได้?", ["Bartlett's test P > 0.05", "อัตราส่วน max/min variance ไม่เกิน 10", "อัตราส่วน max/min variance ไม่เกิน 2", "Levene's test"], 1, "Section 3.1: ใช้อัตราส่วน variance สูงสุดต่อต่ำสุดไม่เกิน 10 (ใช้ 10 เนื่องจากจำนวน Run ใน validation มีจำกัด)"],
+  ["เหตุใด Validated Range ในตัวอย่างจึงสรุปเป็น 0.50 ถึง 1.41?", ["เพราะระดับ 1.00 มี IP 8.5% จึงตก", "เพราะระดับ 2.00 มี 90% CI ของ Relative Bias ทะลุ +12%", "เพราะระดับ 0.50 ไม่ผ่าน Specificity", "เพราะระดับ 0.71 รันไม่ครบ"], 1, "Section 3.3: ที่ระดับ 2.00 ช่วง 90% CI (5.31% ถึง 14.32%) หลุดขอบยอมรับ ส่วนระดับ 1.00 (IP 8.5%) ถือว่ายอมรับได้เมื่อพิจารณาขนาดข้อมูลและภาพรวม Table 6"],
+  ["วิธีใดลดความแปรปรวนของ Reportable Value ได้มีประสิทธิภาพสูงสุด?", ["เพิ่มจำนวน replicate sets ภายใน Run เดียวกัน", "เพิ่มจำนวน Run อิสระ (independent runs)", "เพิ่มจำนวนจุด dilution ในแต่ละกราฟ", "ปัดเศษให้เหลือ 2 เลขนัยสำคัญ"], 1, "Section 3.4 และ Table 8: การเพิ่มจำนวน Run อิสระ (k) ลดความแปรปรวนได้มากที่สุดเพราะหารทั้ง Var(Run) และ Var(Error)"],
+  ["เมื่อไรที่ต้องทำ Revalidation ของ Bioassay?", ["ทุกๆ 1 ปี", "เมื่อมี Analyst คนใหม่เข้ามา", "เมื่อมีการเปลี่ยนแปลงสำคัญต่อวิธี เช่น เปลี่ยนเทคโนโลยีหรือระบบอ่านผล (readout)", "ทันทีที่พบจุดบน SPC chart เพียง 1 จุด"], 2, "Section 3.5: ต้อง revalidate เมื่อมีการเปลี่ยนแปลงสำคัญ (เช่น เทคโนโลยีหรือ readout) โดยทำใหม่ทั้งหมดหรือทำ Bridging study ด้วย Equivalence test"]
+];
+let quizState = store.get("quiz", {});
+function renderQuiz() {
+  const host = clear($("#quiz"));
+  QUIZ.forEach(([q, opts, ans, exp], qi) => {
+    const d = document.createElement("div"); d.className = "q" + (quizState[qi] != null ? " answered" : "");
+    d.innerHTML = `<div class="qt">${qi + 1}. ${q}</div>` + opts.map((o, oi) => `<button type="button" class="opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("") + `<div class="exp">${exp}</div>`;
+    host.appendChild(d);
+    if (quizState[qi] != null) { d.querySelectorAll(".opt").forEach((b, oi) => { if (oi === ans) b.classList.add("right"); else if (oi === quizState[qi]) b.classList.add("wrong"); }); }
+  });
+  $$(".opt").forEach(b => b.addEventListener("click", () => { const qi = +b.dataset.q; if (quizState[qi] != null) return; quizState[qi] = +b.dataset.o; store.set("quiz", quizState); renderQuiz(); }));
+  const answered = Object.keys(quizState).length, right = Object.entries(quizState).filter(([qi, o]) => QUIZ[qi][2] === o).length;
+  $("#quizScore").innerHTML = `<h3>คะแนน: ${right} / ${QUIZ.length}</h3><p class="small muted">ตอบไปแล้ว ${answered} จาก ${QUIZ.length} ข้อ</p><button class="btn sec" type="button" id="quizReset">ทำแบบทดสอบใหม่</button>`;
+  $("#quizReset").addEventListener("click", () => { quizState = {}; store.set("quiz", {}); renderQuiz(); });
+}
+renderQuiz();
+
+/* ---------- self-test (?selftest=1) ---------- */
+if (/selftest=1/.test(location.search)) {
+  quizState = {}; store.set("quiz", {}); renderQuiz();
+  const out = { errors: window.__errs || [], readouts: {}, dead: [], checked: 0, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  (async () => {
+    await sleep(300);
+    ["t1GM", "t1RB", "t1GCV", "t1CI", "cCpm", "cOos", "nDf7", "nIter", "fVal", "fCfd1", "fCfd2", "lnGcv", "lnCv", "heroReadout"].forEach(id => out.readouts[id] = $("#" + id).textContent);
+    out.readouts.t6 = $("#t6Table").textContent.replace(/\s+/g, " "); out.readouts.t7 = $("#t7Table").textContent.replace(/\s+/g, " ");
+    out.readouts.range = $("#rgVerdict").textContent; out.readouts.t8 = $("#t8Table").textContent.replace(/\s+/g, " ");
+    out.readouts.eqEqv = $("#eqEqv").textContent; out.readouts.pool = $("#poolCheck").textContent;
+    const snap = () => document.querySelector("main").innerHTML;
+    const ctrls = $$("main input[type=range], main select, main input[type=number]");
+    for (const c of ctrls) {
+      const before = snap(), old = c.value;
+      if (c.tagName === "SELECT") c.selectedIndex = (c.selectedIndex + 1) % c.options.length;
+      else if (c.type === "number") c.value = (parseFloat(c.value) * 1.05).toFixed(4);
+      else c.value = (+c.value === +c.max) ? c.min : c.max;
+      c.dispatchEvent(new Event("input", { bubbles: true })); c.dispatchEvent(new Event("change", { bubbles: true }));
+      await sleep(900); out.checked++;
+      if (snap() === before) out.dead.push(c.id || c.outerHTML.slice(0, 60));
+      c.value = old; c.dispatchEvent(new Event("input", { bubbles: true })); c.dispatchEvent(new Event("change", { bubbles: true })); await sleep(50);
+    }
+    const btns = $$("main button, .rail button").filter(b => !["resetBtn"].includes(b.id));
+    for (const b of btns) {
+      if (!b.isConnected) continue;
+      const before = snap() + document.querySelector(".rail").innerHTML + app.className;
+      b.click(); await sleep(1200); out.checked++;
+      if (snap() + document.querySelector(".rail").innerHTML + app.className === before) out.dead.push("button:" + (b.id || b.textContent.trim().slice(0, 40)));
+    }
+    const vc = $(".vcard"); vc.click(); out.vocabOpens = vc.classList.contains("open");
+    out.svgEmpty = $$("main svg, header svg").filter(s => !s.childElementCount).map(s => s.id);
+    const pre = $("#selftest"); pre.hidden = false; pre.textContent = "SELFTEST " + JSON.stringify(out);
+  })();
+}
+})();
+</script>
+</body>
+</html>

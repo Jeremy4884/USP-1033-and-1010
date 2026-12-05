@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USP &lt;1033&gt; &amp; &lt;1010&gt; Interactive Learning Portal</title>
+<script>window.__errs = []; window.addEventListener("error", e => window.__errs.push(String(e.message)));</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#16222F;color:#F4F1EA;font-family:"Leelawadee UI","Segoe UI",Tahoma,system-ui,sans-serif}
+.portal{display:flex;flex-direction:column;height:100vh;width:100vw}
+.topbar{height:50px;flex:none;background:#16222F;border-bottom:1px solid #2B3B4D;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;z-index:10}
+.brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.brand b{font-family:Georgia,"Leelawadee UI",serif;font-weight:600;font-size:15.5px;color:#F4F1EA;letter-spacing:.01em}
+.brand span{font-family:Consolas,monospace;font-size:11px;color:#9CC3E0;letter-spacing:.08em;text-transform:uppercase}
+.tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:1px solid transparent;background:transparent;color:#B8C4D0;font:inherit;font-size:13.5px;font-weight:600;padding:6px 13px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.tab:hover{background:#213244;color:#FFFFFF}
+.tab.active{background:#FAF9F6;color:#16222F;border-color:#FAF9F6}
+.tab[data-tab="1010"].active{background:#2F6BFF;color:#FFFFFF;border-color:#2F6BFF}
+.tab .pill{font-family:Consolas,monospace;font-size:11px;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.12);color:inherit}
+.tab.active .pill{background:rgba(22,34,47,.12)}
+.tab[data-tab="1010"].active .pill{background:rgba(255,255,255,.2)}
+.tab:focus-visible,.open-link:focus-visible{outline:2px solid #9CC3E0;outline-offset:2px}
+.actions{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.open-link{font-size:12.5px;color:#B8C4D0;text-decoration:none;border:1px solid #304256;border-radius:5px;padding:5px 10px;transition:background .2s,color .2s}
+.open-link:hover{background:#213244;color:#FFFFFF}
+.stage{position:relative;flex:1;min-height:0;width:100%;background:#FAF9F6}
+.stage.dark{background:#121212}
+.pane{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;visibility:hidden;pointer-events:none;z-index:0}
+.pane.active{visibility:visible;pointer-events:auto;z-index:2}
+@media (max-width:860px){
+  .brand span,.open-link{display:none}
+  .topbar{padding:0 10px;gap:8px}
+  .tab{padding:6px 10px;font-size:12.5px}
+}
+</style>
+</head>
+<body>
+<div class="portal">
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <b>USP Interactive</b>
+      <span>QC Learning Hub</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="เลือกบทมาตรฐาน USP">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="1033-th" data-src="usp1033_th.html" type="button">
+        <span class="pill">&lt;1033&gt;</span>
+        <span>Biological Assay Validation (ไทย)</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="1010" data-src="usp1010.html" type="button">
+        <span class="pill">&lt;1010&gt;</span>
+        <span>Analytical Data &amp; OOT Simulation</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="1033-en" data-src="usp1033_en.html" type="button">
+        <span class="pill">&lt;1033&gt;</span>
+        <span>English Version</span>
+      </button>
+    </nav>
+    <div class="actions">
+      <a class="open-link" id="openFull" href="usp1033_th.html" target="_blank" rel="noopener">Open full page</a>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <iframe class="pane active" id="pane-1033-th" data-tab="1033-th" src="usp1033_th.html" title="USP 1033 Biological Assay Validation (Thai)"></iframe>
+    <iframe class="pane" id="pane-1010" data-tab="1010" data-src="usp1010.html" title="USP 1010 Analytical Data Interpretation and Treatment"></iframe>
+    <iframe class="pane" id="pane-1033-en" data-tab="1033-en" data-src="usp1033_en.html" title="USP 1033 Biological Assay Validation (English)"></iframe>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const tabs = Array.from(document.querySelectorAll(".tab"));
+  const panes = Array.from(document.querySelectorAll(".pane"));
+  const stage = document.getElementById("stage");
+  const openFull = document.getElementById("openFull");
+  const HASH_MAP = { "#1033": "1033-th", "#1033-th": "1033-th", "#1010": "1010", "#1033-en": "1033-en" };
+
+  function activate(id, pushHash) {
+    const targetTab = tabs.find(t => t.dataset.tab === id) || tabs[0];
+    const tabId = targetTab.dataset.tab;
+    const src = targetTab.dataset.src;
+
+    tabs.forEach(t => {
+      const on = t.dataset.tab === tabId;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+
+    panes.forEach(p => {
+      const on = p.dataset.tab === tabId;
+      if (on && !p.getAttribute("src") && p.dataset.src) {
+        p.setAttribute("src", p.dataset.src);
+      }
+      p.classList.toggle("active", on);
+      if (on) {
+        try {
+          p.contentWindow && p.contentWindow.dispatchEvent(new Event("resize"));
+          p.contentWindow && p.contentWindow.focus();
+        } catch (e) {}
+      }
+    });
+
+    stage.classList.toggle("dark", tabId === "1010");
+    openFull.href = src;
+    if (pushHash) {
+      try { history.replaceState(null, "", "#" + tabId); } catch (e) {}
+    }
+  }
+
+  tabs.forEach(t => t.addEventListener("click", () => activate(t.dataset.tab, true)));
+  window.addEventListener("hashchange", () => {
+    const mapped = HASH_MAP[location.hash.toLowerCase()];
+    if (mapped) activate(mapped, false);
+  });
+
+  const initial = HASH_MAP[location.hash.toLowerCase()] || "1033-th";
+  activate(initial, false);
+})();
+</script>
+</body>
+</html>
