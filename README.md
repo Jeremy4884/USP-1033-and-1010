@@ -1,16 +1,26 @@
 # USP `<1033>` & `<1010>` Interactive Learning Portal
 
-Interactive, browser-based QC & bioassay learning modules combining:
+## Live Web App (GitHub Pages)
 
-- **USP `<1033>` Biological Assay Validation (Thai & English)** — 10 interactive modules covering relative potency, parallelism, intermediate precision variance decomposition, log transformation & `%GCV`, equivalence testing (TOST / 90% CI), `Cpm` & OOS risk, sample size, the full USP Table 4 worked example, routine assay format / Critical Fold Difference, SPC monitoring, and a 12-question quiz.
-- **USP `<1010>` Analytical Data — Interpretation and Treatment** — interactive OOT & statistical data interpretation simulation.
+- **Open Interactive Portal:** https://jeremy4884.github.io/USP-1033-and-1010/
+- **Direct Links by Tab:**
+  - **USP `<1033>` Biological Assay Validation (ภาษาไทย):** https://jeremy4884.github.io/USP-1033-and-1010/#1033-th
+  - **USP `<1010>` Analytical Data & OOT Simulation:** https://jeremy4884.github.io/USP-1033-and-1010/#1010
+  - **USP `<1033>` Biological Assay Validation (English):** https://jeremy4884.github.io/USP-1033-and-1010/#1033-en
 
-## Entry Points
+Supports both desktop and mobile viewports.
 
-- `index.html` — Unified tabbed portal switching between **USP `<1033>` (ไทย)**, **USP `<1010>`**, and **USP `<1033>` (EN)** (supports `#1033-th`, `#1010`, `#1033-en` deep links).
+## What Is Included
+
+- **USP `<1033>` Biological Assay Validation (Thai & English)** — 10 interactive modules covering relative potency, parallelism, the Intermediate Precision variance decomposition machine, log transformation & `%GCV`, equivalence testing (TOST / 90% CI), `Cpm` & OOS risk, sample size, the full USP Table 4 worked example, routine assay format / Critical Fold Difference, SPC monitoring, and a 12-question knowledge check.
+- **USP `<1010>` Analytical Data — Interpretation and Treatment** — interactive 5-scene simulation covering Accuracy/Precision, Dixon's Q outlier test, I-chart SPC control limits, TOST equivalence, and ASTM E29 rounding.
+
+## Repository Structure
+
+- `index.html` — Unified tabbed portal switching between **USP `<1033>` (ไทย)**, **USP `<1010>`**, and **USP `<1033>` (EN)**.
 - `usp1033_th.html` — Standalone USP `<1033>` Thai interactive course.
 - `usp1033_en.html` — Standalone USP `<1033>` English interactive course.
-- `usp1010.html` — Standalone USP `<1010>` OOT & analytical data simulation.
+- `usp1010.html` — Standalone USP `<1010>` analytical data & OOT simulation.
 - `DESIGN.md` — Potency Ledger design system specification for USP `<1033>`.
 - `qc/QC_REPORT.md` — 4-layer automated verification report (88 USP table checks, 134 JS engine checks, static/copy hygiene, and headless browser self-tests).
 

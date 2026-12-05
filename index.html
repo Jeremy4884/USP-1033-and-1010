@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#16222F;color:#F4F1EA;font-family:"Leelawadee UI","Segoe UI",Tahoma,system-ui,sans-serif}
-.portal{display:flex;flex-direction:column;height:100vh;width:100vw}
+.portal{display:flex;flex-direction:column;height:100vh;height:100dvh;width:100vw}
 .topbar{height:50px;flex:none;background:#16222F;border-bottom:1px solid #2B3B4D;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;z-index:10}
 .brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .brand b{font-family:Georgia,"Leelawadee UI",serif;font-weight:600;font-size:15.5px;color:#F4F1EA;letter-spacing:.01em}
@@ -16,6 +16,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#16222F;colo
 .tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{appearance:none;border:1px solid transparent;background:transparent;color:#B8C4D0;font:inherit;font-size:13.5px;font-weight:600;padding:6px 13px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.tab .lbl-short{display:none}
 .tab:hover{background:#213244;color:#FFFFFF}
 .tab.active{background:#FAF9F6;color:#16222F;border-color:#FAF9F6}
 .tab[data-tab="1010"].active{background:#2F6BFF;color:#FFFFFF;border-color:#2F6BFF}
@@ -35,6 +36,14 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#16222F;colo
   .topbar{padding:0 10px;gap:8px}
   .tab{padding:6px 10px;font-size:12.5px}
 }
+@media (max-width:680px){
+  .topbar{height:46px;justify-content:center;padding:0 8px}
+  .brand,.actions{display:none}
+  .tabs{width:100%;justify-content:space-between;gap:4px}
+  .tab{flex:1;justify-content:center;padding:6px 6px;gap:5px;font-size:12px}
+  .tab .lbl-full{display:none}
+  .tab .lbl-short{display:inline}
+}
 </style>
 </head>
 <body>
@@ -47,15 +56,18 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#16222F;colo
     <nav class="tabs" role="tablist" aria-label="เลือกบทมาตรฐาน USP">
       <button class="tab active" role="tab" aria-selected="true" data-tab="1033-th" data-src="usp1033_th.html" type="button">
         <span class="pill">&lt;1033&gt;</span>
-        <span>Biological Assay Validation (ไทย)</span>
+        <span class="lbl-full">Biological Assay Validation (ไทย)</span>
+        <span class="lbl-short">ไทย</span>
       </button>
       <button class="tab" role="tab" aria-selected="false" data-tab="1010" data-src="usp1010.html" type="button">
         <span class="pill">&lt;1010&gt;</span>
-        <span>Analytical Data &amp; OOT Simulation</span>
+        <span class="lbl-full">Analytical Data &amp; OOT Simulation</span>
+        <span class="lbl-short">OOT Sim</span>
       </button>
       <button class="tab" role="tab" aria-selected="false" data-tab="1033-en" data-src="usp1033_en.html" type="button">
         <span class="pill">&lt;1033&gt;</span>
-        <span>English Version</span>
+        <span class="lbl-full">English Version</span>
+        <span class="lbl-short">EN</span>
       </button>
     </nav>
     <div class="actions">

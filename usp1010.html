@@ -127,6 +127,34 @@ canvas#stage{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch
 @keyframes load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 
 @media (max-width:1100px){.take{display:none}#nav button{width:80px}}
+@media (max-width:860px){
+  html,body{height:100dvh}
+  canvas#stage{width:100vw;height:100dvh}
+  #brand{left:14px;top:10px;gap:8px}
+  #brand b{font-size:13px}
+  #brand .mono{display:none}
+  #index{right:14px;top:6px;height:30px}
+  #index .n{font-size:24px}
+  #meta{display:none}
+  #nav{left:6px;right:6px;bottom:8px;transform:none;width:auto;justify-content:space-between;gap:4px;background:rgba(18,18,18,.92);padding:4px 4px 2px;border-radius:4px}
+  #nav button{width:auto;flex:1;padding:9px 2px 3px}
+  #nav button .mono{font-size:8px;letter-spacing:.04em;white-space:nowrap}
+  .scene-ui{top:46dvh;bottom:48px;left:0;right:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 18px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,rgba(18,18,18,0) 0%,rgba(18,18,18,.94) 14px,#121212 36px)}
+  .scene-ui:not(.on){display:none}
+  .scene-ui.on{pointer-events:auto}
+  .scene-ui .panel{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;align-items:flex-start!important;text-align:left!important;gap:14px!important}
+  .scene-ui .hit[style*="position:fixed"]{position:static!important;transform:none!important;left:auto!important;bottom:auto!important}
+  .verdict{align-items:flex-start}
+  .big{font-size:34px}
+  .mid{font-size:20px}
+  .row{gap:18px;flex-wrap:wrap}
+  .knobs{gap:16px;flex-wrap:wrap}
+  .btns{flex-wrap:wrap}
+  .formula-box{padding:10px 12px;width:100%}
+  .formula{font-size:10.5px;overflow-x:auto}
+  .meter{width:100%;max-width:260px}
+  #s3v{font-size:40px!important}
+}
 </style>
 </head>
 <body>
@@ -382,7 +410,7 @@ const S1 = {
   pts: [], rip: [], auto: false, acc: 0, bias: 0, spread: 1.6, hint: 1, cls: '',
   mx: new Spring(0, 120, 20), my: new Spring(0, 120, 20), sr: new Spring(0, 110, 19), gm: new Spring(100, 110, 19), gs: new Spring(1.5, 110, 19), on: new Spring(0, 90, 16),
   n: { n: new Num('s1n', 0), mean: new Num('s1mean', 2), sd: new Num('s1sd', 2), rsd: new Num('s1rsd', 2), bias: new Num('s1bias', 2) },
-  resize() { this.cx = W > 1000 ? W * .45 : W * .5; this.cy = H * .43; this.R = Math.min(W * .2, H * .27); this.axY = this.cy + this.R + 72;
+  resize() { const mob = W <= 860; this.cx = mob ? W * .5 : (W > 1000 ? W * .45 : W * .5); this.cy = mob ? H * .21 : H * .43; this.R = mob ? Math.min(W * .24, H * .12) : Math.min(W * .2, H * .27); this.axY = this.cy + this.R + (mob ? 34 : 72);
     this.mx.snap(this.cx); this.my.snap(this.cy); },
   toPx(v) { return this.cx + (v - 100) / 10 * this.R; },
   drop(x, y) {
@@ -507,7 +535,7 @@ const S2 = {
   mean: new Spring(0, 110, 19),
   n: { q: new Num('s2q', 3, 7), n: new Num('s2n', 0), mean: new Num('s2mean', 3), sd: new Num('s2sd', 3) },
   resEl: document.getElementById('s2res'), fill: document.getElementById('s2fill'), meter: document.getElementById('s2meter'),
-  resize() { this.x0 = W * .1; this.x1 = W * .9; this.ay = H * .58; this.nodes.forEach(n => n.sx.snap(this.px(n.v))); this.mean.snap(this.px(this.calcMean())); },
+  resize() { const mob = W <= 860; this.x0 = W * (mob ? .08 : .1); this.x1 = W * (mob ? .92 : .9); this.ay = H * (mob ? .26 : .58); this.nodes.forEach(n => n.sx.snap(this.px(n.v))); this.mean.snap(this.px(this.calcMean())); },
   px(v) { return lerp(this.x0, this.x1, (v - this.lo) / (this.hi - this.lo)); },
   val(x) { return lerp(this.lo, this.hi, (x - this.x0) / (this.x1 - this.x0)); },
   get sus() { return this.nodes[this.nodes.length - 1]; },
@@ -628,7 +656,7 @@ const S3 = {
   bins: new Array(20).fill(0),
   n: { v: new Num('s3v', 1, 18), ooc: new Num('s3ooc', 0, 30) },
   vEl: document.getElementById('s3v'),
-  resize() { this.L = W * .07; this.Rr = W > 1000 ? W * .60 : W * .88; this.top = H * .22; this.bot = H * .78; this.dx = (this.Rr - this.L) / 52; },
+  resize() { const mob = W <= 860; this.L = W * .07; this.Rr = mob ? W * .93 : (W > 1000 ? W * .60 : W * .88); this.top = H * (mob ? .10 : .22); this.bot = H * (mob ? .39 : .78); this.dx = (this.Rr - this.L) / 52; },
   y(v) { return lerp(this.bot, this.top, (v - 21) / 20); },
   gen() { if (this.spike) { this.spike = false; return (Math.random() < .5 ? UCL + 1 + Math.random() * 1.5 : LCL - 1 - Math.random() * 1.5); }
     return CL + this.shift.x + gauss() * SIG; },
@@ -718,8 +746,8 @@ const S4 = {
   dotsO: [], dotsN: [], put: putter(), flash: 0, prevEq: null, s: null,
   sp: { lb: new Spring(0,140,22), ub: new Spring(0,140,22), m: new Spring(0,140,22), lb95: new Spring(0,140,22), ub95: new Spring(0,140,22), mO: new Spring(100,140,22), mN: new Spring(100,140,22) },
   ok: new Spring(1, 90, 16),
-  resize() { this.cx = W * .5; this.vs = Math.min(W * .03, 44); this.ds = Math.min(W * .05, 76);
-    this.yO = H * .25; this.yN = H * .34; this.yCI = H * .575; this.y95 = H * .625; this.yAx = H * .68; },
+  resize() { const mob = W <= 860; this.cx = W * .5; this.vs = Math.min(W * (mob ? .055 : .03), 44); this.ds = Math.min(W * (mob ? .075 : .05), 76);
+    this.yO = H * (mob ? .12 : .25); this.yN = H * (mob ? .17 : .34); this.yCI = H * (mob ? .31 : .575); this.y95 = H * (mob ? .35 : .625); this.yAx = H * (mob ? .39 : .68); },
   vx(v) { return this.cx + (v - 100) * this.vs; },
   dx(u) { return this.cx + clamp(u, -5.6, 5.6) * this.ds; },
   resample() { const mk = k => Array.from({ length: 30 }, (_, i) => ({ z: gauss(), jy: (Math.random() - .5) * 14, t0: now + .05 + i * .016 + k * .12, x: null, a: 0 }));
@@ -825,7 +853,7 @@ const S5 = {
   Astd: 1272803, Wstd: 50.12, Ws: 50.04, P: .99231, As: 1254230, k: 2,
   runT: -99, tailT: -99, flash: 0, prevConf: null, put: putter(), c: null,
   xA: new Spring(0, 120, 18), xB: new Spring(0, 120, 18), xAe: new Spring(0, 120, 18), xBe: new Spring(0, 120, 18),
-  resize() { this.x0 = W * .30; this.x1 = W * .715; this.yA = H * .32; this.yB = H * .52; this.yL = H * .77; this.cw = (this.x1 - this.x0) / 5;
+  resize() { const mob = W <= 860; this.x0 = W * (mob ? .06 : .30); this.x1 = W * (mob ? .94 : .715); this.yA = H * (mob ? .15 : .32); this.yB = H * (mob ? .26 : .52); this.yL = H * (mob ? .39 : .77); this.cw = (this.x1 - this.x0) / 5;
     if (this.c) { this.xA.snap(this.lx(this.c.repA)); this.xB.snap(this.lx(this.c.repB)); this.xAe.snap(this.lx(this.c.prodA)); this.xBe.snap(this.lx(this.c.exact)); } },
   lx(v) { return this.x0 + clamp((v - 97.5) / 1.0, -.03, 1.03) * (this.x1 - this.x0); },
   enter() { this.run(); },
@@ -972,7 +1000,7 @@ cvs.addEventListener('pointerleave', () => mouse.in = false);
 cvs.addEventListener('pointerdown', e => { cvs.setPointerCapture(e.pointerId); if (active && active.down) active.down(e.clientX, e.clientY); });
 cvs.addEventListener('pointerup', () => { if (active && active.up) active.up(); });
 let wheelLock = 0;
-window.addEventListener('wheel', e => { if (now < wheelLock || Math.abs(e.deltaY) < 30) return; wheelLock = now + 1.4; go(cur + (e.deltaY > 0 ? 1 : -1)); }, { passive: true });
+window.addEventListener('wheel', e => { if (W <= 860 && e.target.closest && e.target.closest('.scene-ui')) return; if (now < wheelLock || Math.abs(e.deltaY) < 30) return; wheelLock = now + 1.4; go(cur + (e.deltaY > 0 ? 1 : -1)); }, { passive: true });
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(cur + 1);
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(cur - 1);
